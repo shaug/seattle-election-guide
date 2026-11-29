@@ -620,3 +620,27 @@ entries:
     actions:
     - changed
     slug: preliminary-results-2026-11-15-082206
+  - corrected_on: '2026-11-28'
+    headline: Updated preliminary counts for 39 contests.
+    body: "King County\u2019s November 24 final report covers 32 races shown on the\
+      \ guide: every county and Seattle race shown, and the guide\u2019s legislative\
+      \ races in districts 11, 34, 36, 37, 43 and 46. Seven additional court contests\
+      \ in the election data also have County-final counts. In the District 37 Senate\
+      \ race, Chipalo Street received 45,473 votes and Tatiana Brown received 17,316,\
+      \ with 460 write-ins. Seattle Council District 5 finished with 28,586 votes for\
+      \ Nilu Jenks, 19,501 for Julie Kang and 149 write-ins. The City Clerk records\
+      \ that Jenks was elected and qualified on November 24. The guide still shows the\
+      \ November 15 Washington counts for the three initiatives, both congressional\
+      \ races, five Supreme Court races and three Legislative District 32 races. Those\
+      \ 13 counts remain unofficial. The November 25 statewide figures will follow in\
+      \ a separate update. Results checked November 28, 2026 at 1:31 p.m. Pacific."
+    provenance:
+    - label: General election guide
+      url: /e/wa-2026-general/
+    - label: Retained official results and refresh scope
+      url: https://github.com/shaug/seattle-election-guide/issues/696
+    topics:
+    - results
+    actions:
+    - changed
+    slug: preliminary-results-2026-11-28-133144

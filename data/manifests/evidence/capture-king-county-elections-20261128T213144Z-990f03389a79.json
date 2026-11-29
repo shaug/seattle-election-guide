@@ -1,0 +1,23 @@
+{
+  "availability": "captured",
+  "browser_required": false,
+  "byte_length": 38458,
+  "canonical_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/webresults-20261124.csv?hash=C6F513B6DB7CA9B4FFF170A78643EDBE&rev=f6c5f339ae9641f08591b8f127c21d3a",
+  "capture_method": "manual_upload",
+  "content_sha256": "0540c862de2c4fcd339f6137d5bd04a49fafae702ce6471a66e0dac18cd95609",
+  "http_status": 200,
+  "id": "capture-king-county-elections-20261128T213144Z-990f03389a79",
+  "media_type": "text/csv",
+  "published_at": "2026-11-24",
+  "redirect_chain": [],
+  "redistribution": "permitted",
+  "redistribution_note": "Public county-published aggregate election results without individual voter records.",
+  "requested_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/webresults-20261124.csv?hash=C6F513B6DB7CA9B4FFF170A78643EDBE&rev=f6c5f339ae9641f08591b8f127c21d3a",
+  "retrieved_at": "2026-11-28T21:31:44.554638Z",
+  "schema_version": "1.0",
+  "source_id": "king-county-elections",
+  "storage_reference": "sha256/05/0540c862de2c4fcd339f6137d5bd04a49fafae702ce6471a66e0dac18cd95609",
+  "storage_scope": "repository",
+  "title": "King County November 2026 general election, November 24 aggregate vote counts",
+  "updated_at": null
+}
