@@ -106,6 +106,8 @@ def resolve_results_capture_urls(
         if preliminary:
             if manifest.storage_scope != "repository":
                 raise ValueError("preliminary evidence must retain repository original bytes")
+            if manifest.storage_reference.endswith(".gz"):
+                raise ValueError("gzip preliminary evidence requires a reviewed public citation")
             relative = (REPOSITORY_STORAGE_ROOT / manifest.storage_reference).as_posix()
             by_evidence[capture.evidence] = (
                 f"{project_url.rstrip('/')}/blob/{source_commit}/{relative}"

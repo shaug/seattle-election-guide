@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import zlib
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -32,6 +33,8 @@ from election_guide.serialization import canonical_json_bytes, read_json
 from election_guide.validation import media_type_essence
 
 CHUNK_SIZE = 1024 * 1024
+# Bound both representations independently of the HTTP transport.
+MAX_GZIP_EVIDENCE_BYTES = 128 * 1024 * 1024
 
 #: Tracked store for redistributable official-authority bytes (issue #357).
 #: Kept here rather than beside the CLI defaults because the durability rule
@@ -167,13 +170,58 @@ def verify_capture(
     )
     if not artifact.is_file():
         raise ValueError(f"captured evidence is missing: {manifest.storage_reference}")
+    if manifest.storage_reference.endswith(".gz"):
+        _read_gzip_original(artifact, manifest.content_sha256, manifest.byte_length)
+        return
     digest, byte_length = _hash_file(artifact)
+    _check_original(manifest, digest, byte_length)
+
+
+def _check_original(manifest: CapturedManifest, digest: str, byte_length: int) -> None:
     if digest != manifest.content_sha256:
         raise ValueError(f"capture hash mismatch: expected {manifest.content_sha256}, got {digest}")
     if byte_length != manifest.byte_length:
         raise ValueError(
             f"capture length mismatch: expected {manifest.byte_length}, got {byte_length}"
         )
+
+
+def read_capture_bytes(
+    manifest: CapturedManifest,
+    storage_root: Path,
+    *,
+    repository_storage_root: Path = REPOSITORY_STORAGE_ROOT,
+) -> bytes:
+    """Return the verified publisher bytes of this exact manifest."""
+    artifact = captured_artifact_path(
+        manifest, storage_root, repository_storage_root=repository_storage_root
+    )
+    if not artifact.is_file():
+        raise ValueError(f"captured evidence is missing: {manifest.storage_reference}")
+    if manifest.storage_reference.endswith(".gz"):
+        return _read_gzip_original(artifact, manifest.content_sha256, manifest.byte_length)
+    data = artifact.read_bytes()
+    _check_original(manifest, hashlib.sha256(data).hexdigest(), len(data))
+    return data
+
+
+def _read_gzip_original(artifact: Path, digest: str, length: int) -> bytes:
+    if not 0 < length <= MAX_GZIP_EVIDENCE_BYTES:
+        raise ValueError("gzip original size exceeds official results limit")
+    with artifact.open("rb") as source:
+        encoded = source.read(MAX_GZIP_EVIDENCE_BYTES + 1)
+    if len(encoded) > MAX_GZIP_EVIDENCE_BYTES:
+        raise ValueError("gzip stored size exceeds official results limit")
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        original = decoder.decompress(encoded, length + 1)
+    except zlib.error as error:
+        raise ValueError("invalid gzip evidence") from error
+    if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail or len(original) != length:
+        raise ValueError("gzip evidence length, termination or trailing bytes conflict")
+    if hashlib.sha256(original).hexdigest() != digest:
+        raise ValueError("gzip original hash mismatch")
+    return original
 
 
 def captured_artifact_path(

@@ -1020,8 +1020,9 @@ def test_cli_results_ingest_checks_calendar_certification_date(
     assert {race.race_id for race in results.races} == {ASSESSOR_ID, PROPOSITION_ID}
 
 
+@pytest.mark.parametrize("compressed", [False, True])
 def test_cli_results_ingest_reads_a_repository_scope_certified_capture(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, compressed: bool
 ) -> None:
     """The certified capture the 2026-08-19 runbook produces is stored in the
     tracked official store, not the ignored one (issue #357, `docs/COLLECTION.md`).
@@ -1050,6 +1051,10 @@ def test_cli_results_ingest_reads_a_repository_scope_certified_capture(
         tmp_path / "data/manifests/evidence",
         repository_storage_root=official_root,
     )
+    if compressed:
+        from tests.gzip_capture_fixture import gzip_copy
+
+        certified_manifest_path = gzip_copy(certified_manifest_path, official_root)
     output_dir = tmp_path / "data" / "results"
 
     result = CliRunner().invoke(

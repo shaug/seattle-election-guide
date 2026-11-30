@@ -142,6 +142,20 @@ full capture when "redistribution is clearly permitted," so this applies the exi
 class nobody had distinguished rather than relaxing it. The volume is small — the four lost
 artifacts totalled roughly 600 KB.
 
+Official evidence readers also accept a single gzip member at
+`sha256/<prefix>/<original-sha256>.gz` for permitted repository captures. The
+manifest's SHA-256, byte length and media type describe the decoded publisher bytes.
+In the exact checkout, `election-guide evidence verify <manifest>` verifies the
+stored member, decoded length and SHA-256. To recover a verified original, run
+`gzip -dc <stored-file.gz> > original`. Compressed and decoded sizes are each
+limited to 128 MiB. A second member, trailing bytes or a truncated member fails
+verification. Existing raw captures retain their paths, fingerprints and URLs.
+
+This reader rollout leaves both capture commands writing their original format.
+The release builder holds a preliminary result that would require a new gzip evidence
+link. A separate writer rollout must establish the public retrieval path at the exact
+release commit and preserve historical Updates comparisons before enabling capture.
+
 Storage scope is derived, never asserted. `evidence capture` records `storage_scope: repository`
 when the storage root is exactly the official store above, and `local_only` otherwise. The
 command already refuses to put a restricted artifact at an unignored repository path, so a

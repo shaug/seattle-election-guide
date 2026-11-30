@@ -18,9 +18,8 @@ from pydantic import Field
 from election_guide.authorities.registry import read_authority_registry
 from election_guide.evidence.models import CapturedManifest
 from election_guide.evidence.storage import (
-    captured_artifact_path,
+    read_capture_bytes,
     read_capture_manifest,
-    verify_capture,
 )
 from election_guide.inventory.models import Inventory, Race
 from election_guide.results.ingest import resolve_ballot_choice
@@ -287,17 +286,12 @@ def build_preliminary_results(
             raise ValueError("preliminary source must be a retained registered authority capture")
         if binding.evidence in captures:
             raise ValueError("preliminary mapping repeats a source capture")
-        verify_capture(
+        original = read_capture_bytes(
             manifest,
             repository_root / "data/snapshots",
             repository_storage_root=repository_root / "data/evidence/official",
         )
-        path = captured_artifact_path(
-            manifest,
-            repository_root / "data/snapshots",
-            repository_storage_root=repository_root / "data/evidence/official",
-        )
-        feed = parse_preliminary_feed(path.read_bytes(), format=binding.format)
+        feed = parse_preliminary_feed(original, format=binding.format)
         if feed.election_date != inventory.election.election_date:
             raise ValueError("source feed belongs to a different election date")
         if feed.is_official_results is True:
