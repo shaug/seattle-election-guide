@@ -174,6 +174,10 @@ class CapturedManifest(CaptureRequest):
     @model_validator(mode="after")
     def validate_content_address(self) -> CapturedManifest:
         expected = f"sha256/{self.content_sha256[:2]}/{self.content_sha256}"
+        if self.storage_reference.endswith(".gz"):
+            if self.storage_scope != "repository" or self.redistribution != "permitted":
+                raise ValueError("gzip requires redistributable repository evidence")
+            expected += ".gz"
         if self.storage_reference != expected:
             raise ValueError(f"storage reference must equal content address {expected!r}")
         if not self.id.startswith(_capture_id_prefix(self.source_id, self.retrieved_at)):

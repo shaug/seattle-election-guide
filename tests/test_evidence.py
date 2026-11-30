@@ -1,4 +1,5 @@
 import errno
+import gzip
 import hashlib
 import json
 import shutil
@@ -34,6 +35,7 @@ from election_guide.evidence.storage import (
     verify_capture,
 )
 from election_guide.serialization import read_yaml
+from tests.gzip_capture_fixture import gzip_copy
 
 PROJECT_ROOT = Path(__file__).parent.parent
 FIXTURES = PROJECT_ROOT / "tests" / "fixtures" / "evidence"
@@ -1290,3 +1292,62 @@ def test_observation_does_not_change_retained_manifest_bytes(tmp_path: Path) -> 
         == path
     )
     assert isinstance(read_capture_manifest(path), CapturedManifest)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "none",
+        "truncated",
+        "crc",
+        "second-member",
+        "trailer",
+        "expansion",
+        "digest",
+        "not-gzip",
+        "encoded-limit",
+        "original-limit",
+    ],
+)
+def test_read_gzip_official_evidence(
+    tmp_path: Path, damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "official"
+    source = FIXTURES / "static.html"
+    request = _capture_request().model_copy(update={"source_id": "king-county-elections"})
+    raw_path = record_capture(
+        request, source, root, tmp_path / "manifests", repository_storage_root=root
+    )
+    manifest = read_capture_manifest(gzip_copy(raw_path, root))
+    assert isinstance(manifest, CapturedManifest)
+    blob = root / manifest.storage_reference
+    original = source.read_bytes()
+    encoded = blob.read_bytes()
+    if damage == "none":
+        verify_capture(manifest, tmp_path, repository_storage_root=root)
+        assert (
+            evidence_storage.read_capture_bytes(manifest, tmp_path, repository_storage_root=root)
+            == original
+        )
+        return
+    if damage == "original-limit":
+        monkeypatch.setattr(evidence_storage, "MAX_GZIP_EVIDENCE_BYTES", len(original) - 1)
+    elif damage == "encoded-limit":
+        monkeypatch.setattr(evidence_storage, "MAX_GZIP_EVIDENCE_BYTES", len(original))
+        blob.write_bytes(b"x" * (len(original) + 1))
+    else:
+        blob.write_bytes(
+            {
+                "truncated": encoded[:-1],
+                "crc": encoded[:-8] + b"oops" + encoded[-4:],
+                "second-member": encoded + gzip.compress(b""),
+                "trailer": encoded + b"suffix",
+                "expansion": gzip.compress(original + b"x" * 20000),
+                "digest": gzip.compress(b"x" * len(original)),
+                "not-gzip": original,
+            }[damage]
+        )
+    with pytest.raises(ValueError):
+        verify_capture(manifest, tmp_path, repository_storage_root=root)
+    with pytest.raises(ValueError):
+        evidence_storage.read_capture_bytes(manifest, tmp_path, repository_storage_root=root)

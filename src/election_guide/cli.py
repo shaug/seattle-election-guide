@@ -67,7 +67,7 @@ from election_guide.evidence.models import (
     UnavailableRequest,
 )
 from election_guide.evidence.storage import (
-    captured_artifact_path,
+    read_capture_bytes,
     read_capture_manifest,
     record_capture,
     record_unavailable,
@@ -2162,7 +2162,7 @@ def results_ingest(
             raise ValueError(f"unknown authority id {authority_id!r}")
 
         certified_manifest = _admit_captured_manifest(certified_capture, storage_root, "certified")
-        csv_content = captured_artifact_path(certified_manifest, storage_root).read_bytes()
+        csv_content = read_capture_bytes(certified_manifest, storage_root)
 
         captures = [
             ResultsCapture(
@@ -2278,7 +2278,7 @@ def results_ingest_secretary_of_state(
             )
 
         certified_manifest = _admit_captured_manifest(certified_capture, storage_root, "certified")
-        json_content = captured_artifact_path(certified_manifest, storage_root).read_bytes()
+        json_content = read_capture_bytes(certified_manifest, storage_root)
 
         new_capture = ResultsCapture(
             kind="certified",

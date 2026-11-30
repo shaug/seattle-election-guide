@@ -1172,3 +1172,25 @@ def test_generation_clock_cannot_follow_capture_or_replace_no_clock(tmp_path: Pa
     document["races"][0]["export_generated_at"] = "2026-11-04T06:00:00Z"
     with pytest.raises(ValueError, match="timestamp"):
         read_document(tmp_path, document)
+
+
+def test_compressed_preliminary_link_is_held_for_citation_review(tmp_path: Path) -> None:
+    from election_guide.results.loader import resolve_results_capture_urls
+    from tests.gzip_capture_fixture import gzip_copy
+
+    document = captured_document(tmp_path)
+    original = tmp_path / document["captures"][0]["evidence"]
+    compressed = (
+        gzip_copy(original, tmp_path / "data/evidence/official").relative_to(tmp_path).as_posix()
+    )
+    document["captures"][0]["evidence"] = compressed
+    for race in document["races"]:
+        race["capture_evidence"] = compressed
+        race["coverage_evidence"] = compressed
+    with pytest.raises(ValueError, match=r"gzip.*citation"):
+        resolve_results_capture_urls(
+            read_document(tmp_path, document),
+            repository_root=tmp_path,
+            source_commit="a" * 40,
+            project_url="https://github.com/example/fixture",
+        )
