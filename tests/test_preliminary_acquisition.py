@@ -1,5 +1,6 @@
 """Autonomous acquisition uses offline transports; it never admits partial results."""
 
+import gzip
 import json
 import shutil
 from datetime import UTC, datetime
@@ -142,3 +143,41 @@ def test_subsequent_tick_does_not_repeat_a_held_denial_or_redirect(
         results.acquire_preliminary("county", repository_root=root, fetcher=fail, clock=lambda: NOW)
     assert len(calls) == 1, "an autonomous next tick cannot repeat the denied operation"
     assert len(list((root / "data/manifests/evidence").glob("*.json"))) == 1
+
+
+def test_operator_can_acquire_a_compressed_state_export_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from typer.testing import CliRunner
+
+    from election_guide.cli import app
+    from election_guide.results import acquisition
+
+    body = (ROOT / "tests/fixtures/results/wa-2026-general-historical-state.json").read_bytes()
+
+    def fetch(url: str) -> HttpArtifact:
+        return HttpArtifact(body, 200, url, [], "application/octet-stream")
+
+    monkeypatch.setattr(acquisition, "fetch_results_http", fetch)
+    result = CliRunner().invoke(
+        app,
+        [
+            "results",
+            "acquire-preliminary",
+            "statewide",
+            "--repository-root",
+            str(repository(tmp_path)),
+            "--live",
+            "--gzip",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    manifest = read_capture_manifest(next((tmp_path / "data/manifests/evidence").glob("*.json")))
+    assert isinstance(manifest, CapturedManifest)
+    assert manifest.storage_reference.endswith(".gz")
+    assert (
+        gzip.decompress(
+            (tmp_path / "data/evidence/official" / manifest.storage_reference).read_bytes()
+        )
+        == body
+    )

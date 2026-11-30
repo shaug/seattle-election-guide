@@ -142,19 +142,22 @@ full capture when "redistribution is clearly permitted," so this applies the exi
 class nobody had distinguished rather than relaxing it. The volume is small — the four lost
 artifacts totalled roughly 600 KB.
 
-Official evidence readers also accept a single gzip member at
-`sha256/<prefix>/<original-sha256>.gz` for permitted repository captures. The
-manifest's SHA-256, byte length and media type describe the decoded publisher bytes.
-In the exact checkout, `election-guide evidence verify <manifest>` verifies the
-stored member, decoded length and SHA-256. To recover a verified original, run
-`gzip -dc <stored-file.gz> > original`. Compressed and decoded sizes are each
-limited to 128 MiB. A second member, trailing bytes or a truncated member fails
-verification. Existing raw captures retain their paths, fingerprints and URLs.
+For a new, redistributable counting-authority capture, optionally pass `--gzip` to
+`election-guide evidence capture` with `--storage-root data/evidence/official`, or to
+`election-guide results acquire-preliminary` with its usual live opt-in. Capture and review
+the original response as usual. The manifest records the publisher's SHA-256 and byte
+length. Its storage reference selects either the original file or one gzip member at
+`sha256/<prefix>/<original-sha256>.gz`. Existing captures keep their original paths and IDs.
+Verification rejects a corrupt member, trailing bytes, an additional member, or a mismatch
+with the original digest or length. Both forms of a gzip capture are limited to 128 MiB.
 
-This reader rollout leaves both capture commands writing their original format.
-The release builder holds a preliminary result that would require a new gzip evidence
-link. A separate writer rollout must establish the public retrieval path at the exact
-release commit and preserve historical Updates comparisons before enabling capture.
+The preliminary guide's evidence link pins the stored file to the release's exact source
+commit. For a gzip link, download the raw `.gz` file from that commit and use
+`gzip -dc <downloaded-file.gz> > original`. Compare `sha256sum original` and
+`wc -c < original` with the capture manifest at that commit. In a checkout,
+`election-guide evidence verify <manifest>` performs both checks before ingestion.
+Omit `--gzip` to resume raw capture. Keep each previous manifest and stored member so
+historical citations continue to resolve. The scheduled collector never opts in by default.
 
 Storage scope is derived, never asserted. `evidence capture` records `storage_scope: repository`
 when the storage root is exactly the official store above, and `local_only` otherwise. The

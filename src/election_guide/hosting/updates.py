@@ -485,7 +485,7 @@ class _InformationContent(_PageContent):
             original = re.fullmatch(
                 r"https://github\.com/shaug/seattle-election-guide/blob/"
                 + re.escape(self.evidence_source_commit)
-                + r"/data/evidence/official/sha256/([0-9a-f]{2})/([0-9a-f]{64})",
+                + r"/data/evidence/official/sha256/([0-9a-f]{2})/([0-9a-f]{64})(\.gz)?",
                 href,
             )
             if original is not None and original[1] == original[2][:2]:
@@ -493,7 +493,7 @@ class _InformationContent(_PageContent):
                     "verified-preliminary-original"
                     if not self.preliminary_metadata and self.result_status == "Unofficial"
                     else "sha256-official-original:" + original[2]
-                )
+                ) + (original[3] or "")
         if facts:
             self.tokens.append(("facts", facts))
 

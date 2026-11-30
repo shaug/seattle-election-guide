@@ -6,7 +6,7 @@ import shutil
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 from urllib.parse import quote_plus
 
 import pytest
@@ -1351,3 +1351,73 @@ def test_read_gzip_official_evidence(
         verify_capture(manifest, tmp_path, repository_storage_root=root)
     with pytest.raises(ValueError):
         evidence_storage.read_capture_bytes(manifest, tmp_path, repository_storage_root=root)
+
+
+def test_gzip_writer_preserves_raw_history_and_rejects_corrupt_retry(tmp_path: Path) -> None:
+    root, manifests = tmp_path / "official", tmp_path / "manifests"
+    original = FIXTURES / "static.html"
+    request = _capture_request().model_copy(update={"source_id": "king-county-elections"})
+
+    def capture(request: CaptureRequest, compress: bool) -> Path:
+        return record_capture(
+            request, original, root, manifests, repository_storage_root=root, compress=compress
+        )
+
+    raw_path = capture(request, False)
+    raw_manifest = raw_path.read_bytes()
+    raw = read_capture_manifest(raw_path)
+    assert isinstance(raw, CapturedManifest)
+    path = capture(request, True)
+    compressed = read_capture_manifest(path)
+    assert isinstance(compressed, CapturedManifest)
+    assert compressed.content_sha256 == raw.content_sha256
+    assert compressed.byte_length == raw.byte_length == len(original.read_bytes())
+    assert compressed.storage_reference == raw.storage_reference + ".gz"
+    assert compressed.model_dump(exclude={"id", "storage_reference"}) == raw.model_dump(
+        exclude={"id", "storage_reference"}
+    )
+    assert compressed.id != raw.id and capture(request, True) == path
+    assert (
+        evidence_storage.read_capture_bytes(compressed, tmp_path, repository_storage_root=root)
+        == original.read_bytes()
+    )
+    blob = root / compressed.storage_reference
+    blob.write_bytes(b"broken")
+    with pytest.raises(ValueError, match="gzip"):
+        capture(request.model_copy(update={"title": "Later observation"}), True)
+    assert blob.read_bytes() == b"broken" and len(list(manifests.glob("*.json"))) == 2
+    assert raw_path.read_bytes() == raw_manifest
+    assert (root / raw.storage_reference).read_bytes() == original.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "kind", ["unregistered", "restricted", "local", "oversized", "damaged-encoding"]
+)
+def test_ineligible_gzip_write_leaves_no_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    root = tmp_path / "official"
+    request = _capture_request().model_copy(update={"source_id": "king-county-elections"})
+    if kind == "unregistered":
+        request = request.model_copy(update={"source_id": "unregistered-source"})
+    elif kind == "restricted":
+        request = request.model_copy(update={"redistribution": "restricted"})
+    elif kind == "oversized":
+        monkeypatch.setattr(evidence_storage, "MAX_GZIP_EVIDENCE_BYTES", 1)
+    elif kind == "damaged-encoding":
+
+        def damage_encoding(_source: BinaryIO, target: BinaryIO) -> None:
+            target.write(b"other")
+
+        monkeypatch.setattr(shutil, "copyfileobj", damage_encoding)
+    with pytest.raises(ValueError):
+        record_capture(
+            request,
+            FIXTURES / "static.html",
+            tmp_path / "local" if kind == "local" else root,
+            tmp_path / "manifests",
+            repository_storage_root=root,
+            compress=True,
+        )
+    assert not list((tmp_path / "manifests").glob("*.json"))
+    assert not list(root.rglob("*.gz"))

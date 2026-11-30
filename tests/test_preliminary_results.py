@@ -1,6 +1,7 @@
 """Offline preliminary admission; all counts and source IDs below are synthetic."""
 
 import base64
+import gzip
 import hashlib
 import json
 import os
@@ -1174,7 +1175,7 @@ def test_generation_clock_cannot_follow_capture_or_replace_no_clock(tmp_path: Pa
         read_document(tmp_path, document)
 
 
-def test_compressed_preliminary_link_is_held_for_citation_review(tmp_path: Path) -> None:
+def test_compressed_preliminary_link_pins_the_retrievable_gzip_member(tmp_path: Path) -> None:
     from election_guide.results.loader import resolve_results_capture_urls
     from tests.gzip_capture_fixture import gzip_copy
 
@@ -1187,10 +1188,19 @@ def test_compressed_preliminary_link_is_held_for_citation_review(tmp_path: Path)
     for race in document["races"]:
         race["capture_evidence"] = compressed
         race["coverage_evidence"] = compressed
-    with pytest.raises(ValueError, match=r"gzip.*citation"):
-        resolve_results_capture_urls(
-            read_document(tmp_path, document),
-            repository_root=tmp_path,
-            source_commit="a" * 40,
-            project_url="https://github.com/example/fixture",
-        )
+    urls = resolve_results_capture_urls(
+        read_document(tmp_path, document),
+        repository_root=tmp_path,
+        source_commit="a" * 40,
+        project_url="https://github.com/example/fixture",
+    )
+    manifest = json.loads((tmp_path / compressed).read_bytes())
+    relative = "data/evidence/official/" + manifest["storage_reference"]
+    assert set(urls.values()) == {
+        "https://github.com/example/fixture/blob/" + "a" * 40 + "/" + relative
+    }
+    assert relative.endswith(manifest["content_sha256"] + ".gz")
+    assert (
+        hashlib.sha256(gzip.decompress((tmp_path / relative).read_bytes())).hexdigest()
+        == manifest["content_sha256"]
+    )

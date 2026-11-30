@@ -55,6 +55,7 @@ def acquire_preliminary(
     source: str,
     *,
     repository_root: Path,
+    compress: bool = False,
     fetcher: Callable[[str], HttpArtifact] | None = None,
     clock: Callable[[], datetime] | None = None,
 ) -> Path:
@@ -128,6 +129,8 @@ def acquire_preliminary(
             storage_root,
             manifest_dir,
             repository_storage_root=storage_root,
+            compress=compress,
+            authority_registry_path=repository_root / "config/authorities/default.yaml",
         )
 
 

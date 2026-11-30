@@ -622,13 +622,14 @@ def test_removing_a_history_only_entry_is_reported_and_cannot_excuse_content_cha
 
 
 @pytest.mark.parametrize("route", ["index.html", "races/race-1/index.html"])
+@pytest.mark.parametrize("suffix", ["", ".gz"])
 def test_same_content_addressed_result_original_survives_a_software_commit(
-    sites: tuple[Path, Path], route: str
+    sites: tuple[Path, Path], route: str, suffix: str
 ) -> None:
     baseline, candidate = sites
     digest = "f" * 64
     for site, revision in [(baseline, "a" * 40), (candidate, "b" * 40)]:
-        url = f"https://github.com/shaug/seattle-election-guide/blob/{revision}/data/evidence/official/sha256/ff/{digest}"
+        url = f"https://github.com/shaug/seattle-election-guide/blob/{revision}/data/evidence/official/sha256/ff/{digest}{suffix}"
         content = f'<div class="race-results">Unofficial A 10<a href="{url}">evidence</a></div>'
         _write(site, f"e/{GENERAL}/{route}", _page(content))
         _seal(site, source_commit=revision)
@@ -738,7 +739,16 @@ def test_later_count_clock_prevents_omitting_a_legacy_missing_count_notice(
 
 
 @pytest.mark.parametrize(
-    "change", ["hash", "wrong-pin", "wrong-prefix", "other-repository", "outside-result", "count"]
+    "change",
+    [
+        "hash",
+        "wrong-pin",
+        "wrong-prefix",
+        "other-repository",
+        "outside-result",
+        "count",
+        "encoding",
+    ],
 )
 def test_result_original_identity_rule_does_not_hide_changed_evidence_or_facts(
     sites: tuple[Path, Path], change: str
@@ -755,6 +765,8 @@ def test_result_original_identity_rule_does_not_hide_changed_evidence_or_facts(
         )
         value = "11" if site == candidate and change == "count" else "10"
         url = f"https://github.com/{repository}/blob/{pin}/data/evidence/official/sha256/{prefix}/{digest}"
+        if change == "encoding" and site == candidate:
+            url += ".gz"
         classes = "source-evidence" if change == "outside-result" else "race-results"
         _write(
             site,
