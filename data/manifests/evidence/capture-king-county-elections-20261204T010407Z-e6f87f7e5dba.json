@@ -1,0 +1,23 @@
+{
+  "availability": "captured",
+  "browser_required": false,
+  "byte_length": 38458,
+  "canonical_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/webresults-20261124.csv?rev=f6c5f339ae9641f08591b8f127c21d3a&hash=C6F513B6DB7CA9B4FFF170A78643EDBE",
+  "capture_method": "manual_upload",
+  "content_sha256": "0540c862de2c4fcd339f6137d5bd04a49fafae702ce6471a66e0dac18cd95609",
+  "http_status": null,
+  "id": "capture-king-county-elections-20261204T010407Z-e6f87f7e5dba",
+  "media_type": "text/csv",
+  "published_at": null,
+  "redirect_chain": [],
+  "redistribution": "permitted",
+  "redistribution_note": "Public official election records, captured privately for source review.",
+  "requested_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/webresults-20261124.csv?rev=f6c5f339ae9641f08591b8f127c21d3a&hash=C6F513B6DB7CA9B4FFF170A78643EDBE",
+  "retrieved_at": "2026-12-04T01:04:07.296729Z",
+  "schema_version": "1.0",
+  "source_id": "king-county-elections",
+  "storage_reference": "sha256/05/0540c862de2c4fcd339f6137d5bd04a49fafae702ce6471a66e0dac18cd95609",
+  "storage_scope": "repository",
+  "title": "King County certified results, final aggregate export reconciled to official report",
+  "updated_at": null
+}
