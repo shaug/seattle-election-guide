@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import errno
+import gzip
 import hashlib
 import json
 import os
@@ -19,6 +20,7 @@ from xml.etree import ElementTree
 
 from pydantic import ValidationError
 
+from election_guide.authorities.registry import read_authority_registry
 from election_guide.evidence.models import (
     CAPTURE_MANIFEST_ADAPTER,
     CapturedManifest,
@@ -65,14 +67,26 @@ def record_capture(
     manifest_dir: Path,
     *,
     repository_storage_root: Path = REPOSITORY_STORAGE_ROOT,
+    compress: bool = False,
+    authority_registry_path: Path = Path("config/authorities/default.yaml"),
 ) -> Path:
     """Store an artifact by hash and write its immutable public manifest."""
     if not input_path.is_file():
         raise ValueError(f"capture input is not a file: {input_path}")
-    _validate_storage_boundary(request, input_path, storage_root, manifest_dir)
     storage_scope = _resolve_storage_scope(storage_root, repository_storage_root)
+    if compress:
+        if storage_scope != "repository" or request.redistribution != "permitted":
+            raise ValueError("gzip requires redistributable repository evidence")
+        if (
+            request.source_id
+            not in read_authority_registry(authority_registry_path).authority_ids()
+        ):
+            raise ValueError("gzip requires a registered counting authority")
+    _validate_storage_boundary(request, input_path, storage_root, manifest_dir)
     _validate_storage_durability(storage_root)
-    digest, byte_length, storage_reference = _store_artifact(input_path, storage_root, request)
+    digest, byte_length, storage_reference = _store_artifact(
+        input_path, storage_root, request, compress=compress
+    )
     manifest_payload = {
         **request.model_dump(mode="json"),
         "content_sha256": digest,
@@ -378,7 +392,7 @@ def _git_is_linked_worktree(repository: Path) -> bool:
 
 
 def _store_artifact(
-    input_path: Path, storage_root: Path, request: CaptureRequest
+    input_path: Path, storage_root: Path, request: CaptureRequest, *, compress: bool
 ) -> tuple[str, int, str]:
     root = storage_root.resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -393,6 +407,8 @@ def _store_artifact(
                 while chunk := source.read(CHUNK_SIZE):
                     digest.update(chunk)
                     byte_length += len(chunk)
+                    if compress and byte_length > MAX_GZIP_EVIDENCE_BYTES:
+                        raise ValueError("gzip original size exceeds official results limit")
                     temporary.write(chunk)
             temporary.flush()
             os.fsync(temporary.fileno())
@@ -402,9 +418,22 @@ def _store_artifact(
 
         content_sha256 = digest.hexdigest()
         storage_reference = f"sha256/{content_sha256[:2]}/{content_sha256}"
+        staged = temporary_path
+        if compress:
+            storage_reference += ".gz"
+            staged = staging_dir / "original.gz"
+            with temporary_path.open("rb") as source, staged.open("wb") as target:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=target, mtime=0) as compressed:
+                    shutil.copyfileobj(source, compressed)
+                target.flush()
+                os.fsync(target.fileno())
+            _read_gzip_original(staged, content_sha256, byte_length)
         destination = _resolve_storage_reference(storage_root, storage_reference)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if not _install_exclusive(temporary_path, destination):
+        if not _install_exclusive(staged, destination):
+            if compress:
+                _read_gzip_original(destination, content_sha256, byte_length)
+                return content_sha256, byte_length, storage_reference
             existing_digest, existing_length = _hash_file(destination)
             if existing_digest != content_sha256 or existing_length != byte_length:
                 raise ImmutableRecordError(
@@ -414,6 +443,7 @@ def _store_artifact(
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+        (staging_dir / "original.gz").unlink(missing_ok=True)
         with suppress(OSError):
             staging_dir.rmdir()
 

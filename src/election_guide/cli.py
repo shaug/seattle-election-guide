@@ -1377,6 +1377,9 @@ def evidence_capture(
     capture_method: Annotated[str, typer.Option()],
     redistribution: Annotated[str, typer.Option()],
     redistribution_note: Annotated[str, typer.Option()],
+    compress: Annotated[
+        bool, typer.Option("--gzip", help="Store permitted official evidence as lossless gzip.")
+    ] = False,
     http_status: Annotated[int | None, typer.Option()] = None,
     redirect_url: Annotated[list[str] | None, typer.Option("--redirect-url")] = None,
     published_at: Annotated[str | None, typer.Option()] = None,
@@ -1414,7 +1417,14 @@ def evidence_capture(
                 "redistribution_note": redistribution_note,
             }
         )
-        output = record_capture(request, input_path, storage_root, manifest_dir)
+        output = record_capture(
+            request,
+            input_path,
+            storage_root,
+            manifest_dir,
+            compress=compress,
+            authority_registry_path=authority_registry_path,
+        )
     except (OSError, ValidationError, ValueError) as error:
         typer.echo(f"evidence capture failed: {error}", err=True)
         raise typer.Exit(code=1) from error
@@ -1915,6 +1925,9 @@ def results_validate(
 def results_acquire_preliminary(
     source: Annotated[str, typer.Argument(help="Reviewed feed: county or statewide.")],
     repository_root: Annotated[Path, typer.Option(exists=True, file_okay=False)] = Path("."),
+    compress: Annotated[
+        bool, typer.Option("--gzip", help="Store the verified export as lossless gzip.")
+    ] = False,
     live: Annotated[
         bool, typer.Option(help="Explicitly enable one live official request.")
     ] = False,
@@ -1926,7 +1939,7 @@ def results_acquire_preliminary(
         typer.echo("preliminary acquisition requires explicit --live", err=True)
         raise typer.Exit(code=1)
     try:
-        manifest = acquire_preliminary(source, repository_root=repository_root)
+        manifest = acquire_preliminary(source, repository_root=repository_root, compress=compress)
     except (OSError, ValueError) as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(code=1) from error
