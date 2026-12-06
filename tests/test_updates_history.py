@@ -12,12 +12,41 @@ import pytest
 import yaml
 
 from election_guide.corrections.loader import load_rendering_corrections
+from election_guide.corrections.models import CorrectionEntry
 from election_guide.serialization import read_yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 UPDATES_DIR = PROJECT_ROOT / "data/corrections"
 AUDIT_DIR = PROJECT_ROOT / "docs/audits/updates-2026-10-16"
 PRESENTATION_MIGRATION = PROJECT_ROOT / "docs/audits/updates-728/presentation.json"
+
+
+GENERAL_CERTIFICATION_UPDATE = "certified-november-general-results"
+
+
+def _assert_general_certification_update(entry: CorrectionEntry) -> None:
+    assert entry.slug == GENERAL_CERTIFICATION_UPDATE
+    assert entry.corrected_on >= date(2026, 12, 6), entry.slug
+    assert entry.headline == "Published certified results for the November 3 general election."
+    assert entry.topics == ["results"] and entry.actions == ["certified"], entry.slug
+    assert all(
+        wording in entry.body
+        for wording in (
+            "all 52 tracked contests",
+            "King County certified on November 24",
+            "Washington certified the statewide results on December 3",
+            "repeats the Supreme Court Position 3 heading",
+            "contest as Position 4",
+        )
+    ), entry.slug
+    assert {link.url for link in entry.provenance} == {
+        "/e/wa-2026-general/",
+        "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/"
+        "final-results.pdf?hash=F453CB3C8EDC6BD123E8DCE710D1169E&rev=c7761d90b2a047428443593eba946b73",
+        "https://www.sos.wa.gov/sites/default/files/2026-12/"
+        "Official%20canvass%20of%20returns%20G2026_Certification%2012%2003%202026.pdf",
+        "https://github.com/shaug/seattle-election-guide/issues/693",
+    }, entry.slug
 
 
 def test_primary_has_a_publication_history() -> None:
@@ -132,23 +161,30 @@ def test_election_only_migration_preserves_every_complete_original() -> None:
             # #718 audits the original automatic tail, removes metadata-only
             # records and retains every published route through existing aliases.
             # Later genuine tally changes retain distinct publication identities.
+            certification_seen = False
             for entry in added[2:]:
-                assert entry.corrected_on >= date(2026, 11, 6)
-                assert entry.topics == ["results"]
-                assert entry.actions == ["changed"]
+                if entry.slug == GENERAL_CERTIFICATION_UPDATE:
+                    assert not certification_seen, entry.slug
+                    _assert_general_certification_update(entry)
+                    certification_seen = True
+                    continue
+                assert not certification_seen, entry.slug
+                assert entry.corrected_on >= date(2026, 11, 6), entry.slug
+                assert entry.topics == ["results"], entry.slug
+                assert entry.actions == ["changed"], entry.slug
                 assert re.fullmatch(
                     r"Updated preliminary counts for [1-9]\d* contests?\.",
                     entry.headline,
-                )
+                ), entry.slug
                 assert re.search(
                     r" Results checked [A-Z][a-z]+ [1-9]\d?, \d{4} at "
                     r"(?:[1-9]|1[0-2]):[0-5]\d [ap]\.m\. Pacific\.$",
                     entry.body,
-                )
+                ), entry.slug
                 assert {link.url for link in entry.provenance} == {
                     "/e/wa-2026-general/",
                     "https://github.com/shaug/seattle-election-guide/issues/696",
-                }
+                }, entry.slug
             assert next(
                 e for e in current.entries if "Updated King County" in e.headline
             ).actions == ["correction"]

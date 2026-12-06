@@ -1,11 +1,14 @@
 """Automatic candidates preserve source clocks and use the normal review path."""
 
+import re
 from datetime import UTC, datetime, timedelta
 from importlib import import_module
 from importlib.util import find_spec
 from pathlib import Path
+from typing import cast
 
 import pytest
+import yaml
 
 from election_guide.results.loader import read_results
 from election_guide.results.models import PreliminaryElectionResults, PreliminaryRefreshFailure
@@ -239,6 +242,36 @@ def test_verification_uses_original_byte_identity_not_new_capture_ids(changed: b
     assert entry is None
 
 
+def _copy_history_before_certification(target: Path) -> None:
+    from tests.test_updates_history import GENERAL_CERTIFICATION_UPDATE
+
+    primary = "wa-2026-primary.yaml"
+    general = "wa-2026-general.yaml"
+    (target / primary).write_bytes((ROOT / "data/corrections" / primary).read_bytes())
+    raw = (ROOT / "data/corrections" / general).read_text()
+    document = cast(object, yaml.compose(raw, Loader=yaml.SafeLoader))  # pyright: ignore[reportUnknownMemberType]
+    assert isinstance(document, yaml.MappingNode)
+    entries = next(
+        value
+        for key, value in document.value
+        if isinstance(key, yaml.ScalarNode) and key.value == "entries"
+    )
+    assert isinstance(entries, yaml.SequenceNode)
+    last = entries.value[-1]
+    assert isinstance(last, yaml.MappingNode)
+    # Cut at the final named certification entry; preserve the exact
+    # original authored prefix and indentation used by the append path.
+    if any(
+        isinstance(key, yaml.ScalarNode)
+        and key.value == "slug"
+        and isinstance(value, yaml.ScalarNode)
+        and value.value == GENERAL_CERTIFICATION_UPDATE
+        for key, value in last.value
+    ):
+        raw = "".join(raw.splitlines(keepends=True)[: last.start_mark.line])
+    (target / general).write_text(raw)
+
+
 def test_automatic_update_passes_the_complete_historical_prefix_audit(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -251,10 +284,7 @@ def test_automatic_update_passes_the_complete_historical_prefix_audit(
     current.races[0].votes_counted -= 1
     entry = publisher().build_preliminary_update(previous, current, checked_at=NOW)
     assert entry is not None
-    for election in ("wa-2026-primary", "wa-2026-general"):
-        (tmp_path / f"{election}.yaml").write_bytes(
-            (ROOT / f"data/corrections/{election}.yaml").read_bytes()
-        )
+    _copy_history_before_certification(tmp_path)
     publisher().append_preliminary_update(tmp_path / "wa-2026-general.yaml", entry)
     monkeypatch.setattr(test_updates_history, "UPDATES_DIR", tmp_path)
     test_updates_history.test_election_only_migration_preserves_every_complete_original()
@@ -277,13 +307,10 @@ def test_historical_prefix_audit_rejects_an_unrelated_automatic_tail(
     assert entry is not None
     entry.topics = topics
     entry.actions = actions
-    for election in ("wa-2026-primary", "wa-2026-general"):
-        (tmp_path / f"{election}.yaml").write_bytes(
-            (ROOT / f"data/corrections/{election}.yaml").read_bytes()
-        )
+    _copy_history_before_certification(tmp_path)
     publisher().append_preliminary_update(tmp_path / "wa-2026-general.yaml", entry)
     monkeypatch.setattr(test_updates_history, "UPDATES_DIR", tmp_path)
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match=re.escape(entry.slug)):
         test_updates_history.test_election_only_migration_preserves_every_complete_original()
 
 

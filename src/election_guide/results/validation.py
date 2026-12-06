@@ -50,8 +50,31 @@ def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -
             official = next(item for item in results.races if item.race_id == race.race_id)
             if {outcome.choice_id for outcome in official.outcomes} != choice_ids:
                 raise ValueError(f"race {race.race_id!r} must include every ballot choice")
-            if sum(outcome.advanced for outcome in official.outcomes) != 1:
-                raise ValueError(f"race {race.race_id!r} must designate one certified outcome")
+            # This is the opt-in complete single-seat General admission path.
+            # Initial archive fixtures retain their original semantics. Primaries
+            # can advance two, and a measure's disposition can depend on a
+            # reviewed threshold rather than simple named-choice rank.
+            if inventory.election.election_type != "primary":
+                prevailing = {
+                    outcome.choice_id for outcome in official.outcomes if outcome.advanced
+                }
+                if len(prevailing) != 1:
+                    raise ValueError(f"race {race.race_id!r} must designate one certified outcome")
+                if (
+                    inventory.election.election_type == "general"
+                    and inventory_race.race_type == "candidate"
+                ):
+                    top_votes = max(outcome.votes for outcome in official.outcomes)
+                    leaders = {
+                        outcome.choice_id
+                        for outcome in official.outcomes
+                        if outcome.votes == top_votes
+                    }
+                    if len(leaders) != 1 or leaders != prevailing:
+                        raise ValueError(
+                            f"race {race.race_id!r} certified winner must match "
+                            "the unique named leader"
+                        )
         if isinstance(results, PreliminaryElectionResults):
             preliminary = next(item for item in results.races if item.race_id == race.race_id)
             if preliminary.jurisdiction_id != inventory_race.jurisdiction_id:

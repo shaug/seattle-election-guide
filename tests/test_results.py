@@ -1719,7 +1719,7 @@ def test_authority_dated_publication_cannot_omit_an_eligible_race(tmp_path: Path
         validate_results_inventory(dated, _inventory())
 
 
-@pytest.mark.parametrize("defect", ["missing-choice", "two-winners"])
+@pytest.mark.parametrize("defect", ["missing-choice", "two-winners", "swapped-winner"])
 def test_dated_general_file_requires_all_choices_and_one_outcome(defect: str) -> None:
     path = PROJECT_ROOT / "data/results/wa-2026-general.yaml"
     document = read_results(path)
@@ -1730,11 +1730,48 @@ def test_dated_general_file_requires_all_choices_and_one_outcome(defect: str) ->
         seat["outcomes"] = [o for o in seat["outcomes"] if o["advanced"]]
         seat["outcomes"][0]["share"] = 1.0
         message = "must include every ballot choice"
-    else:
+    elif defect == "two-winners":
         for choice in seat["outcomes"]:
             choice["advanced"] = True
         message = "must designate one certified outcome"
+    else:
+        for choice in seat["outcomes"]:
+            choice["advanced"] = not choice["advanced"]
+        message = "must match the unique named leader"
     malformed = ElectionResults.model_validate(payload)
     inventory = read_inventory(PROJECT_ROOT / "data/normalized/wa-2026-general-inventory.json")
     with pytest.raises(ValueError, match=message):
         validate_results_inventory(malformed, inventory)
+
+
+def test_dated_primary_can_advance_two_candidates(tmp_path: Path) -> None:
+    base = _valid_results(tmp_path)
+    actual = _inventory()
+    race = next(r for r in actual.races if r.id == base.races[0].race_id)
+    inventory = actual.model_copy(update={"races": [race]})
+    payload = base.model_dump()
+    for entry in payload["captures"]:
+        if entry["kind"] == "certified":
+            entry["certified_on"] = base.certified_on
+    # The authority-dated completeness check now includes the actual third
+    # and fourth ballot choices even though this compact archive test omits them.
+    sample = payload["races"][0]
+    sample["outcomes"] = [
+        {"choice_id": choice.id, "votes": votes, "share": votes / 100, "advanced": i < 2}
+        for i, (choice, votes) in enumerate(zip(race.choices, (40, 30, 20, 10), strict=True))
+    ]
+    dated = ElectionResults.model_validate(payload)
+    assert sum(outcome.advanced for outcome in dated.races[0].outcomes) == 2
+    validate_results_inventory(dated, inventory)
+
+
+def test_dated_measure_follows_its_reviewed_outcome_not_candidate_plurality() -> None:
+    document = read_results(PROJECT_ROOT / "data/results/wa-2026-general.yaml")
+    assert isinstance(document, ElectionResults)
+    payload = document.model_dump()
+    ballot = next(r for r in payload["races"] if r["race_id"] == "initiative-26-638")
+    # Synthetic supermajority failure keeps the prevailing No even with more Yes votes.
+    for outcome in ballot["outcomes"]:
+        outcome["advanced"] = outcome["choice_id"].endswith("--no")
+    inventory = read_inventory(PROJECT_ROOT / "data/normalized/wa-2026-general-inventory.json")
+    validate_results_inventory(ElectionResults.model_validate(payload), inventory)
