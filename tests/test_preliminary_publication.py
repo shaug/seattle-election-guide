@@ -22,9 +22,44 @@ def publisher():
 
 
 def snapshot() -> PreliminaryElectionResults:
-    value = read_results(ROOT / "data/results/wa-2026-general.yaml")
-    assert isinstance(value, PreliminaryElectionResults)
-    return value
+    # The checked-in General file progresses to certified. Keep publisher
+    # tests fixed to a genuine preliminary-shaped test input instead.
+    evidence = "data/manifests/evidence/synthetic-preliminary.json"
+    return PreliminaryElectionResults.model_validate(
+        {
+            "election_id": "wa-2026-general",
+            "captures": [
+                {
+                    "kind": "preliminary",
+                    "authority_id": "wa-secretary-of-state",
+                    "captured_at": "2026-11-07T02:59:00Z",
+                    "evidence": evidence,
+                    "publisher_is_official_results": None,
+                }
+            ],
+            "races": [
+                {
+                    "race_id": "synthetic-contest",
+                    "jurisdiction_id": "synthetic-district",
+                    "source_contest_id": "fixture-1",
+                    "coverage": "whole_jurisdiction",
+                    "coverage_evidence": evidence,
+                    "authority_id": "wa-secretary-of-state",
+                    "authority": "Washington Secretary of State",
+                    "capture_evidence": evidence,
+                    "export_generated_at": "2026-11-07T02:58:00Z",
+                    "reporting_complete": None,
+                    "vote_total_basis": "complete_choice_sum",
+                    "votes_counted": 103,
+                    "write_in_votes": 3,
+                    "outcomes": [
+                        {"choice_id": "candidate-a", "votes": 55},
+                        {"choice_id": "candidate-b", "votes": 45},
+                    ],
+                }
+            ],
+        }
+    )
 
 
 def test_unchanged_verification_does_not_invent_an_information_update() -> None:

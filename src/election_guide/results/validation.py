@@ -34,18 +34,24 @@ def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -
         race.race_id for race in results.races
     } != set(races_by_id):
         raise ValueError("preliminary admission must account for every inventory race")
-    if (
-        isinstance(results, ElectionResults)
-        and any(capture.certified_on is not None for capture in results.captures)
-        and {race.race_id for race in results.races}
-        != {race.id for race in inventory.races if race.publication_eligible}
-    ):
+    authority_dated = isinstance(results, ElectionResults) and any(
+        capture.certified_on is not None for capture in results.captures
+    )
+    if authority_dated and {race.race_id for race in results.races} != {
+        race.id for race in inventory.races if race.publication_eligible
+    }:
         raise ValueError("authority-dated certification must include every eligible race")
     for race in results.races:
         inventory_race = races_by_id.get(race.race_id)
         if inventory_race is None:
             raise ValueError(f"results cite unknown race {race.race_id!r}")
         choice_ids = {choice.id for choice in inventory_race.choices}
+        if authority_dated and isinstance(results, ElectionResults):
+            official = next(item for item in results.races if item.race_id == race.race_id)
+            if {outcome.choice_id for outcome in official.outcomes} != choice_ids:
+                raise ValueError(f"race {race.race_id!r} must include every ballot choice")
+            if sum(outcome.advanced for outcome in official.outcomes) != 1:
+                raise ValueError(f"race {race.race_id!r} must designate one certified outcome")
         if isinstance(results, PreliminaryElectionResults):
             preliminary = next(item for item in results.races if item.race_id == race.race_id)
             if preliminary.jurisdiction_id != inventory_race.jurisdiction_id:

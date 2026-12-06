@@ -1717,3 +1717,24 @@ def test_authority_dated_publication_cannot_omit_an_eligible_race(tmp_path: Path
     )
     with pytest.raises(ValueError, match="must include every eligible race"):
         validate_results_inventory(dated, _inventory())
+
+
+@pytest.mark.parametrize("defect", ["missing-choice", "two-winners"])
+def test_dated_general_file_requires_all_choices_and_one_outcome(defect: str) -> None:
+    path = PROJECT_ROOT / "data/results/wa-2026-general.yaml"
+    document = read_results(path)
+    assert isinstance(document, ElectionResults)
+    payload = document.model_dump()
+    seat = next(r for r in payload["races"] if r["race_id"] == "supreme-court-justice-4")
+    if defect == "missing-choice":
+        seat["outcomes"] = [o for o in seat["outcomes"] if o["advanced"]]
+        seat["outcomes"][0]["share"] = 1.0
+        message = "must include every ballot choice"
+    else:
+        for choice in seat["outcomes"]:
+            choice["advanced"] = True
+        message = "must designate one certified outcome"
+    malformed = ElectionResults.model_validate(payload)
+    inventory = read_inventory(PROJECT_ROOT / "data/normalized/wa-2026-general-inventory.json")
+    with pytest.raises(ValueError, match=message):
+        validate_results_inventory(malformed, inventory)
