@@ -43,6 +43,10 @@ class ResultsModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+def _omit_unset(value: object) -> bool:
+    return value is None
+
+
 class ResultsCapture(ResultsModel):
     """One evidence capture behind a results file (docs/EVIDENCE_CAPTURE.md,
     docs/COLLECTION.md conventions). `evidence` is the manifest's own path —
@@ -57,6 +61,16 @@ class ResultsCapture(ResultsModel):
     kind: CaptureKind
     captured_at: AwareDatetime
     evidence: str = Field(min_length=1)
+    certified_on: date | None = Field(default=None, exclude_if=_omit_unset)
+    """Actual authority date, not retrieval time. Absent for legacy archive fixtures."""
+
+    @model_validator(mode="after")
+    def check_authority_date(self) -> ResultsCapture:
+        if self.certified_on is not None and (
+            self.kind == "election_night" or self.certified_on > self.captured_at.date()
+        ):
+            raise ValueError("an authority date must describe certification before retrieval")
+        return self
 
 
 class RaceOutcome(ResultsModel):
@@ -160,7 +174,31 @@ class ElectionResults(ResultsModel):
             raise ValueError(
                 f"{self.status} results for {self.election_id!r} require a certification date"
             )
+        if any(capture.certified_on is not None for capture in self.captures):
+            dates = {
+                capture.evidence: capture.certified_on
+                for capture in self.captures
+                if capture.certified_on is not None
+            }
+            used = {race.capture_evidence for race in self.races}
+            if self.status not in {"certified", "amended"} or used != dates.keys():
+                raise ValueError("authority dates must cover exactly the cited race tallies")
+            if len(dates) != sum(capture.certified_on is not None for capture in self.captures):
+                raise ValueError("authority dates repeat a capture reference")
+            if self.certified_on != max(dates.values()):
+                raise ValueError("election certification must be the latest authority date")
         return self
+
+    def certification_date_for(self, race: RaceResults) -> date | None:
+        """Keep the old archive date fallback; display authority dates when provided."""
+        return next(
+            (
+                capture.certified_on
+                for capture in self.captures
+                if capture.evidence == race.capture_evidence and capture.certified_on is not None
+            ),
+            self.certified_on,
+        )
 
 
 class PreliminaryCapture(ResultsModel):

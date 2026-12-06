@@ -1478,8 +1478,10 @@ def race_results_view(
     if isinstance(results, PreliminaryElectionResults):
         return _preliminary_race_view(race, results, capture_urls=capture_urls, as_of=as_of)
     outcome_set = next((item for item in results.races if item.race_id == race.id), None)
-    certified_on = results.certified_on
-    if outcome_set is None or certified_on is None:
+    if outcome_set is None:
+        return None
+    certified_on = results.certification_date_for(outcome_set)
+    if certified_on is None:
         return None
     labels = {candidate.id: candidate.label for candidate in race.candidates}
     if race.race_type == "measure":

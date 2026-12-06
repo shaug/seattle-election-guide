@@ -644,3 +644,24 @@ entries:
     actions:
     - changed
     slug: preliminary-results-2026-11-28-133144
+  - corrected_on: 2026-12-06
+    slug: certified-november-general-results
+    headline: Published certified results for the November 3 general election.
+    body: >-
+      The guide now uses certified results for all 52 tracked contests. King County
+      certified on November 24; Washington certified the statewide results on
+      December 3. The final statewide tallies replace the earlier unofficial figures
+      for the 13 contests that require State totals. The State’s signed canvass
+      repeats the Supreme Court Position 3 heading; the certified candidate roster and
+      the State’s results export identify the Birk–O’Donnell contest as Position 4.
+    provenance:
+      - label: General election results
+        url: /e/wa-2026-general/
+      - label: King County official final results
+        url: "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/final-results.pdf?hash=F453CB3C8EDC6BD123E8DCE710D1169E&rev=c7761d90b2a047428443593eba946b73"
+      - label: Washington signed statewide canvass
+        url: "https://www.sos.wa.gov/sites/default/files/2026-12/Official%20canvass%20of%20returns%20G2026_Certification%2012%2003%202026.pdf"
+      - label: Contest identity and evidence review
+        url: https://github.com/shaug/seattle-election-guide/issues/693
+    topics: [results]
+    actions: [certified]

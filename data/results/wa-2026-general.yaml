@@ -1,1416 +1,606 @@
-captures:
-- authority_id: king-county-elections
-  captured_at: '2026-11-06T18:38:57.832889Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261106T183857Z-71b8875172cc.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-06T18:47:28.823934Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261106T184728Z-a6a268211d1a.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-06T19:50:03.006654Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261106T195003Z-aa095cd1a8e5.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-06T19:50:04.583275Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261106T195004Z-6fedf481ad74.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-07T07:21:44.353830Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261107T072144Z-1765ce84b381.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-07T07:21:47.781250Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261107T072147Z-e6157c4dd302.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-07T13:22:14.037874Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261107T132214Z-e95addaae70a.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-07T13:22:18.123824Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261107T132218Z-df2b00385a6e.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-07T15:21:44.663490Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261107T152144Z-d992a24b65b0.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-07T15:21:45.283285Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261107T152145Z-ef81f395b2bc.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-07T19:21:41.699790Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261107T192141Z-1b8184b010ec.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-07T19:21:42.800602Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261107T192142Z-851409e50bb5.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-08T00:43:39.067576Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261108T004339Z-4a6fb1942b05.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-08T00:43:39.853918Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261108T004339Z-2ff69cfcb3f3.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-08T02:25:14.874628Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261108T022514Z-b392bcb7257b.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-08T02:25:22.892687Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261108T022522Z-faed1c40ee58.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-08T04:22:57.567718Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261108T042257Z-effb8dc7a8c4.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-08T04:23:04.564643Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261108T042304Z-7f078f68d861.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-08T06:29:03.283378Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261108T062903Z-c1f49bd33df7.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-08T06:29:09.608302Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261108T062909Z-dfabeaf96ea6.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-08T08:23:11.920918Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261108T082311Z-4fbd07618a37.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-08T08:23:12.517311Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261108T082312Z-0889c0232e75.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-08T18:21:42.977120Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261108T182142Z-41391d754695.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-08T18:21:46.515528Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261108T182146Z-5e0aa9b88883.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-09T19:22:03.381358Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261109T192203Z-ec22cd909d5f.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-09T19:22:06.214954Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261109T192206Z-ed3717bf5577.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-10T04:22:53.661774Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261110T042253Z-506a4cbe40d3.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-10T04:22:58.409677Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261110T042258Z-1ba895766486.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-10T08:25:49.424778Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261110T082549Z-b086d470d275.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-10T08:25:50.767335Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261110T082550Z-2073ab8754ec.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-10T11:22:17.299002Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261110T112217Z-f5141ab8b759.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-10T11:22:21.073901Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261110T112221Z-76b53bc520ba.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-10T19:22:07.706987Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261110T192207Z-a33ff03a5d1f.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-10T19:22:14.929855Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261110T192214Z-8ffbea19f835.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-10T22:21:56.047811Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261110T222156Z-7b09b1c1e48a.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-10T22:21:59.094708Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261110T222159Z-8b31f873f6f3.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T00:40:56.218852Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T004056Z-743be664d7fb.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T00:40:58.489223Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T004058Z-e6237f3ec898.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T04:23:32.708404Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T042332Z-67ab6f814a2c.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T04:23:34.667118Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T042334Z-c78e582db03b.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T06:31:24.574863Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T063124Z-9d6c885b0f4e.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T06:31:25.669068Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T063125Z-185132cd2b1a.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T09:22:55.253272Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T092255Z-658948aac23f.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T09:22:58.859344Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T092258Z-7a9e92272ed0.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T12:27:59.910098Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T122759Z-133b97a841cb.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T12:28:00.668824Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T122800Z-887308839f2b.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T15:21:49.521241Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T152149Z-c9abb5a93a19.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T15:21:51.913293Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T152151Z-90ce5fbcc011.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T17:21:49.330030Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T172149Z-212b5955e52c.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T17:21:50.070240Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T172150Z-0d23300358d8.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-11T21:23:37.675207Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261111T212337Z-c6f132d97279.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-11T21:23:43.662992Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261111T212343Z-79c31d7df0cf.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-12T19:21:49.150105Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261112T192149Z-3083bc868551.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-12T19:21:50.357312Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261112T192150Z-2c522d6f0bb8.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-12T23:21:54.542735Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261112T232154Z-a3152f1e37ad.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-12T23:21:55.110640Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261112T232155Z-ea975f20e8dd.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-13T02:22:53.933778Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261113T022253Z-14fdb4583021.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-13T02:22:55.751380Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261113T022255Z-27e12bbd27a5.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-13T06:31:14.969393Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261113T063114Z-fcd70850144c.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-13T06:31:16.203751Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261113T063116Z-b94363a50f34.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-13T11:22:49.341027Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261113T112249Z-4ca5e7f3ab37.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-13T11:22:52.506266Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261113T112252Z-4c08cf614705.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-13T13:22:12.542793Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261113T132212Z-38bad23eecef.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-13T13:22:15.557198Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261113T132215Z-c53cf865a449.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-13T16:22:44.603919Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261113T162244Z-a784a9099170.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-13T16:22:48.910109Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261113T162248Z-00923ba686c3.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-15T00:44:25.663230Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261115T004425Z-dc2584b22ecb.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-15T00:44:27.163284Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T004427Z-6baefd41f0fc.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-15T16:21:50.730134Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  kind: preliminary
-  publisher_is_official_results: false
-- authority_id: wa-secretary-of-state
-  captured_at: '2026-11-15T16:21:51.589674Z'
-  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-28T21:31:44.554638Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-990f03389a79.json
-  kind: preliminary
-  publisher_is_official_results: null
-- authority_id: king-county-elections
-  captured_at: '2026-11-28T21:31:44.701146Z'
-  evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  kind: preliminary
-  publisher_is_official_results: null
+schema_version: '1.0'
 election_id: wa-2026-general
-failed_refreshes: []
+status: certified
+certified_on: '2026-12-03'
+captures:
+- kind: certified
+  captured_at: '2026-12-04T01:04:07.296729Z'
+  evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  certified_on: '2026-11-24'
+- kind: certified
+  captured_at: '2026-12-04T17:26:24.806490Z'
+  evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  certified_on: '2026-12-03'
 races:
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: court-of-appeals-division-1-district-1
+- race_id: court-of-appeals-division-1-district-1-judge-5
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 954667
   outcomes:
   - choice_id: court-of-appeals-division-1-district-1-judge-5--david-s-mann
     votes: 589246
-  race_id: court-of-appeals-division-1-district-1-judge-5
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '96'
-  vote_total_basis: authority_stated
-  votes_counted: 600141
-  write_in_overrides: []
-  write_in_votes: 10895
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: court-of-appeals-division-1-district-1
+    share: 1.0
+    advanced: true
+- race_id: court-of-appeals-division-1-district-1-judge-6
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 954667
   outcomes:
   - choice_id: court-of-appeals-division-1-district-1-judge-6--bill-a-bowman
     votes: 583275
-  race_id: court-of-appeals-division-1-district-1-judge-6
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '97'
-  vote_total_basis: authority_stated
-  votes_counted: 593872
-  write_in_overrides: []
-  write_in_votes: 10597
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    share: 1.0
+    advanced: true
+- race_id: initiative-26-001
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 3124012
   outcomes:
   - choice_id: initiative-26-001--yes
-    votes: 1470324
+    votes: 1486018
+    share: 0.4757
+    advanced: false
   - choice_id: initiative-26-001--no
-    votes: 1616797
-  race_id: initiative-26-001
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '7326'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 3087121
-  write_in_overrides: []
-  write_in_votes: 0
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    votes: 1637994
+    share: 0.5243
+    advanced: true
+- race_id: initiative-26-638
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 3191444
   outcomes:
   - choice_id: initiative-26-638--yes
-    votes: 1765555
+    votes: 1784160
+    share: 0.559
+    advanced: true
   - choice_id: initiative-26-638--no
-    votes: 1387797
-  race_id: initiative-26-638
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '7327'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 3153352
-  write_in_overrides: []
-  write_in_votes: 0
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    votes: 1407284
+    share: 0.441
+    advanced: false
+- race_id: initiative-26-645
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 3213074
   outcomes:
   - choice_id: initiative-26-645--yes
-    votes: 1333337
+    votes: 1348772
+    share: 0.4198
+    advanced: false
   - choice_id: initiative-26-645--no
-    votes: 1838551
-  race_id: initiative-26-645
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '7325'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 3171888
-  write_in_overrides: []
-  write_in_votes: 0
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county
+    votes: 1864302
+    share: 0.5802
+    advanced: true
+- race_id: king-county-assessor
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 954667
   outcomes:
   - choice_id: king-county-assessor--rob-foxcurran
     votes: 580519
+    share: 0.7145
+    advanced: true
   - choice_id: king-county-assessor--dominique-m-scarimbolo
     votes: 231929
-  race_id: king-county-assessor
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '2'
-  vote_total_basis: authority_stated
-  votes_counted: 815533
-  write_in_overrides: []
-  write_in_votes: 3085
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: county-council-district-2
+    share: 0.2855
+    advanced: false
+- race_id: king-county-council-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 113429
   outcomes:
   - choice_id: king-county-council-2--rebecca-saldana
     votes: 62607
+    share: 0.618
+    advanced: true
   - choice_id: king-county-council-2--toshiko-grace-hasegawa
     votes: 38698
-  race_id: king-county-council-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '4'
-  vote_total_basis: authority_stated
-  votes_counted: 101841
-  write_in_overrides: []
-  write_in_votes: 536
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: county-council-district-4
+    share: 0.382
+    advanced: false
+- race_id: king-county-council-4
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 131980
   outcomes:
   - choice_id: king-county-council-4--jorge-l-baron
     votes: 90922
-  race_id: king-county-council-4
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '5'
-  vote_total_basis: authority_stated
-  votes_counted: 91814
-  write_in_overrides: []
-  write_in_votes: 892
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: county-council-district-8
+    share: 1.0
+    advanced: true
+- race_id: king-county-council-8
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 113457
   outcomes:
   - choice_id: king-county-council-8--teresa-mosqueda
     votes: 71687
+    share: 0.7059
+    advanced: true
   - choice_id: king-county-council-8--nick-duda
     votes: 29862
-  race_id: king-county-council-8
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '7'
-  vote_total_basis: authority_stated
-  votes_counted: 102030
-  write_in_overrides: []
-  write_in_votes: 481
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county
+    share: 0.2941
+    advanced: false
+- race_id: king-county-director-of-elections
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 954667
   outcomes:
   - choice_id: king-county-director-of-elections--julie-wise
     votes: 645501
-  race_id: king-county-director-of-elections
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '3'
-  vote_total_basis: authority_stated
-  votes_counted: 654599
-  write_in_overrides: []
-  write_in_votes: 9098
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county-district-court-west-electoral-district
+    share: 1.0
+    advanced: true
+- race_id: king-county-district-court-west-judge-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: king-county-district-court-west-judge-1--bardi-martin
     votes: 201392
+    share: 0.6629
+    advanced: true
   - choice_id: king-county-district-court-west-judge-1--nyjat-rose-akins
     votes: 102435
-  race_id: king-county-district-court-west-judge-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '28'
-  vote_total_basis: authority_stated
-  votes_counted: 304732
-  write_in_overrides: []
-  write_in_votes: 905
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county-district-court-west-electoral-district
+    share: 0.3371
+    advanced: false
+- race_id: king-county-district-court-west-judge-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: king-county-district-court-west-judge-2--kuljinder-k-dhillon
     votes: 222058
-  race_id: king-county-district-court-west-judge-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '29'
-  vote_total_basis: authority_stated
-  votes_counted: 224494
-  write_in_overrides: []
-  write_in_votes: 2436
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county-district-court-west-electoral-district
+    share: 1.0
+    advanced: true
+- race_id: king-county-district-court-west-judge-3
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: king-county-district-court-west-judge-3--rebecca-robertson
     votes: 221600
-  race_id: king-county-district-court-west-judge-3
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '30'
-  vote_total_basis: authority_stated
-  votes_counted: 223716
-  write_in_overrides: []
-  write_in_votes: 2116
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county-district-court-west-electoral-district
+    share: 1.0
+    advanced: true
+- race_id: king-county-district-court-west-judge-4
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: king-county-district-court-west-judge-4--yvonne-chin
     votes: 222943
-  race_id: king-county-district-court-west-judge-4
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '31'
-  vote_total_basis: authority_stated
-  votes_counted: 225136
-  write_in_overrides: []
-  write_in_votes: 2193
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county-district-court-west-electoral-district
+    share: 1.0
+    advanced: true
+- race_id: king-county-district-court-west-judge-5
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: king-county-district-court-west-judge-5--kristin-shotwell
     votes: 221624
-  race_id: king-county-district-court-west-judge-5
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '32'
-  vote_total_basis: authority_stated
-  votes_counted: 223853
-  write_in_overrides: []
-  write_in_votes: 2229
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: king-county
+    share: 1.0
+    advanced: true
+- race_id: king-county-prosecuting-attorney
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 954667
   outcomes:
   - choice_id: king-county-prosecuting-attorney--leesa-manion
     votes: 641269
-  race_id: king-county-prosecuting-attorney
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '1'
-  vote_total_basis: authority_stated
-  votes_counted: 654057
-  write_in_overrides: []
-  write_in_votes: 12788
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-11
+    share: 1.0
+    advanced: true
+- race_id: ld-11-state-representative-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 50738
   outcomes:
   - choice_id: ld-11-state-representative-1--david-hackney
     votes: 25018
+    share: 0.5868
+    advanced: true
   - choice_id: ld-11-state-representative-1--ashley-fedan
     votes: 17619
-  race_id: ld-11-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '49'
-  vote_total_basis: authority_stated
-  votes_counted: 43906
-  write_in_overrides: []
-  write_in_votes: 1269
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-11
+    share: 0.4132
+    advanced: false
+- race_id: ld-11-state-representative-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 50738
   outcomes:
   - choice_id: ld-11-state-representative-2--steve-bergquist
     votes: 37346
-  race_id: ld-11-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '50'
-  vote_total_basis: authority_stated
-  votes_counted: 38664
-  write_in_overrides: []
-  write_in_votes: 1318
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: legislative-district-32
+    share: 1.0
+    advanced: true
+- race_id: ld-32-state-representative-1
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 63013
   outcomes:
   - choice_id: ld-32-state-representative-1--keith-scully
-    votes: 29726
+    votes: 29922
+    share: 0.4824
+    advanced: false
   - choice_id: ld-32-state-representative-1--danica-noble
-    votes: 31804
-  race_id: ld-32-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187030'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 62544
-  write_in_overrides: []
-  write_in_votes: 1014
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: legislative-district-32
+    votes: 32100
+    share: 0.5176
+    advanced: true
+- race_id: ld-32-state-representative-2
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 62444
   outcomes:
   - choice_id: ld-32-state-representative-2--lauren-davis
-    votes: 43466
+    votes: 43689
+    share: 0.7098
+    advanced: true
   - choice_id: ld-32-state-representative-2--imraan-siddiqi
-    votes: 17648
-  race_id: ld-32-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187031'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 62057
-  write_in_overrides: []
-  write_in_votes: 943
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: legislative-district-32
+    votes: 17859
+    share: 0.2902
+    advanced: false
+- race_id: ld-32-state-senator
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 64829
   outcomes:
   - choice_id: ld-32-state-senator--cindy-ryu
-    votes: 32721
+    votes: 33024
+    share: 0.5172
+    advanced: true
   - choice_id: ld-32-state-senator--jesse-salomon
-    votes: 30577
-  race_id: ld-32-state-senator
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187029'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 64290
-  write_in_overrides: []
-  write_in_votes: 992
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-34
+    votes: 30825
+    share: 0.4828
+    advanced: false
+- race_id: ld-34-state-representative-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 77206
   outcomes:
   - choice_id: ld-34-state-representative-1--brianna-k-thomas
     votes: 59389
-  race_id: ld-34-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '66'
-  vote_total_basis: authority_stated
-  votes_counted: 60581
-  write_in_overrides: []
-  write_in_votes: 1192
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-34
+    share: 1.0
+    advanced: true
+- race_id: ld-34-state-representative-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 77206
   outcomes:
   - choice_id: ld-34-state-representative-2--joe-fitzgibbon
     votes: 47198
+    share: 0.6835
+    advanced: true
   - choice_id: ld-34-state-representative-2--mary-anito
     votes: 21856
-  race_id: ld-34-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '67'
-  vote_total_basis: authority_stated
-  votes_counted: 69783
-  write_in_overrides: []
-  write_in_votes: 729
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-34
+    share: 0.3165
+    advanced: false
+- race_id: ld-34-state-senator
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 77206
   outcomes:
   - choice_id: ld-34-state-senator--emily-alvarado
     votes: 60433
-  race_id: ld-34-state-senator
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '65'
-  vote_total_basis: authority_stated
-  votes_counted: 61682
-  write_in_overrides: []
-  write_in_votes: 1249
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-36
+    share: 1.0
+    advanced: true
+- race_id: ld-36-state-representative-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 87218
   outcomes:
   - choice_id: ld-36-state-representative-1--julia-grant-reed
     votes: 69602
-  race_id: ld-36-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '69'
-  vote_total_basis: authority_stated
-  votes_counted: 70501
-  write_in_overrides: []
-  write_in_votes: 899
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-36
+    share: 1.0
+    advanced: true
+- race_id: ld-36-state-representative-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 87218
   outcomes:
   - choice_id: ld-36-state-representative-2--liz-berry
     votes: 69298
-  race_id: ld-36-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '70'
-  vote_total_basis: authority_stated
-  votes_counted: 70187
-  write_in_overrides: []
-  write_in_votes: 889
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-36
+    share: 1.0
+    advanced: true
+- race_id: ld-36-state-senator
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 87218
   outcomes:
   - choice_id: ld-36-state-senator--noel-c-frame
     votes: 74094
+    share: 0.8775
+    advanced: true
   - choice_id: ld-36-state-senator--jillian-england
     votes: 10340
-  race_id: ld-36-state-senator
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '68'
-  vote_total_basis: authority_stated
-  votes_counted: 84573
-  write_in_overrides: []
-  write_in_votes: 139
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-37
+    share: 0.1225
+    advanced: false
+- race_id: ld-37-state-representative-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 68602
   outcomes:
   - choice_id: ld-37-state-representative-1--kelabe-tewolde
     votes: 41688
+    share: 0.6539
+    advanced: true
   - choice_id: ld-37-state-representative-1--sharon-tomiko-santos
     votes: 22067
-  race_id: ld-37-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '72'
-  vote_total_basis: authority_stated
-  votes_counted: 64106
-  write_in_overrides: []
-  write_in_votes: 351
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-37
+    share: 0.3461
+    advanced: false
+- race_id: ld-37-state-representative-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 68602
   outcomes:
   - choice_id: ld-37-state-representative-2--jaelynn-scott
     votes: 55304
+    share: 0.8813
+    advanced: true
   - choice_id: ld-37-state-representative-2--evon-mccorkle
     votes: 7449
-  race_id: ld-37-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '73'
-  vote_total_basis: authority_stated
-  votes_counted: 63161
-  write_in_overrides: []
-  write_in_votes: 408
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-37
+    share: 0.1187
+    advanced: false
+- race_id: ld-37-state-senator
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 68602
   outcomes:
   - choice_id: ld-37-state-senator--chipalo-street
     votes: 45473
+    share: 0.7242
+    advanced: true
   - choice_id: ld-37-state-senator--tatiana-brown
     votes: 17316
-  race_id: ld-37-state-senator
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '71'
-  vote_total_basis: authority_stated
-  votes_counted: 63249
-  write_in_overrides: []
-  write_in_votes: 460
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-43
+    share: 0.2758
+    advanced: false
+- race_id: ld-43-state-representative-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 70861
   outcomes:
   - choice_id: ld-43-state-representative-1--nicole-macri
     votes: 58401
+    share: 0.918
+    advanced: true
   - choice_id: ld-43-state-representative-1--alby-clendennin
     votes: 5217
-  race_id: ld-43-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '77'
-  vote_total_basis: authority_stated
-  votes_counted: 64125
-  write_in_overrides: []
-  write_in_votes: 507
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-43
+    share: 0.082
+    advanced: false
+- race_id: ld-43-state-representative-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 70861
   outcomes:
   - choice_id: ld-43-state-representative-2--shaun-scott
     votes: 52040
-  race_id: ld-43-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '78'
-  vote_total_basis: authority_stated
-  votes_counted: 53195
-  write_in_overrides: []
-  write_in_votes: 1155
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-43
+    share: 1.0
+    advanced: true
+- race_id: ld-43-state-senator
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 70861
   outcomes:
   - choice_id: ld-43-state-senator--jamie-pedersen
     votes: 47168
+    share: 0.7214
+    advanced: true
   - choice_id: ld-43-state-senator--hannah-sabio-howell
     votes: 18217
-  race_id: ld-43-state-senator
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '76'
-  vote_total_basis: authority_stated
-  votes_counted: 65983
-  write_in_overrides: []
-  write_in_votes: 598
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-46
+    share: 0.2786
+    advanced: false
+- race_id: ld-46-state-representative-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 78461
   outcomes:
   - choice_id: ld-46-state-representative-1--gerry-pollet
     votes: 45706
+    share: 0.6309
+    advanced: true
   - choice_id: ld-46-state-representative-1--will-dreher
     votes: 26743
-  race_id: ld-46-state-representative-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '83'
-  vote_total_basis: authority_stated
-  votes_counted: 72906
-  write_in_overrides: []
-  write_in_votes: 457
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-46
+    share: 0.3691
+    advanced: false
+- race_id: ld-46-state-representative-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 78461
   outcomes:
   - choice_id: ld-46-state-representative-2--darya-farivar
     votes: 66135
+    share: 0.8988
+    advanced: true
   - choice_id: ld-46-state-representative-2--rodney-star-thornley
     votes: 7449
-  race_id: ld-46-state-representative-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '84'
-  vote_total_basis: authority_stated
-  votes_counted: 73853
-  write_in_overrides: []
-  write_in_votes: 269
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: legislative-district-46
+    share: 0.1012
+    advanced: false
+- race_id: ld-46-state-senator
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 78461
   outcomes:
   - choice_id: ld-46-state-senator--javier-valdez
     votes: 68410
+    share: 0.8998
+    advanced: true
   - choice_id: ld-46-state-senator--sandra-stephens
     votes: 7615
-  race_id: ld-46-state-senator
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '82'
-  vote_total_basis: authority_stated
-  votes_counted: 76138
-  write_in_overrides: []
-  write_in_votes: 113
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: seattle-city-council-district-5
+    share: 0.1002
+    advanced: false
+- race_id: seattle-city-council-5
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 53028
   outcomes:
   - choice_id: seattle-city-council-5--nilu-jenks
     votes: 28586
+    share: 0.5945
+    advanced: true
   - choice_id: seattle-city-council-5--julie-kang
     votes: 19501
-  race_id: seattle-city-council-5
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '33'
-  vote_total_basis: authority_stated
-  votes_counted: 48236
-  write_in_overrides: []
-  write_in_votes: 149
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 0.4055
+    advanced: false
+- race_id: seattle-municipal-court-judge-1
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-1--cat-mcdowall
     votes: 222455
-  race_id: seattle-municipal-court-judge-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '34'
-  vote_total_basis: authority_stated
-  votes_counted: 224667
-  write_in_overrides: []
-  write_in_votes: 2212
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 1.0
+    advanced: true
+- race_id: seattle-municipal-court-judge-2
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-2--katharine-edwards
     votes: 223194
-  race_id: seattle-municipal-court-judge-2
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '35'
-  vote_total_basis: authority_stated
-  votes_counted: 225415
-  write_in_overrides: []
-  write_in_votes: 2221
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 1.0
+    advanced: true
+- race_id: seattle-municipal-court-judge-3
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-3--pooja-vaddadi
     votes: 208739
-  race_id: seattle-municipal-court-judge-3
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '36'
-  vote_total_basis: authority_stated
-  votes_counted: 213357
-  write_in_overrides: []
-  write_in_votes: 4618
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 1.0
+    advanced: true
+- race_id: seattle-municipal-court-judge-4
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-4--anita-crawford-willis
     votes: 222953
-  race_id: seattle-municipal-court-judge-4
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '37'
-  vote_total_basis: authority_stated
-  votes_counted: 225130
-  write_in_overrides: []
-  write_in_votes: 2177
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 1.0
+    advanced: true
+- race_id: seattle-municipal-court-judge-5
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-5--gabe-rothstein
     votes: 206650
+    share: 0.6777
+    advanced: true
   - choice_id: seattle-municipal-court-judge-5--garmon-newsom
     votes: 98268
-  race_id: seattle-municipal-court-judge-5
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '38'
-  vote_total_basis: authority_stated
-  votes_counted: 305954
-  write_in_overrides: []
-  write_in_votes: 1036
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 0.3223
+    advanced: false
+- race_id: seattle-municipal-court-judge-6
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-6--shantrice-anderson
     votes: 222510
-  race_id: seattle-municipal-court-judge-6
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '39'
-  vote_total_basis: authority_stated
-  votes_counted: 224803
-  write_in_overrides: []
-  write_in_votes: 2293
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 1.0
+    advanced: true
+- race_id: seattle-municipal-court-judge-7
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-municipal-court-judge-7--damon-shadid
     votes: 220091
-  race_id: seattle-municipal-court-judge-7
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '40'
-  vote_total_basis: authority_stated
-  votes_counted: 222652
-  write_in_overrides: []
-  write_in_votes: 2561
-- authority: King County Elections
-  authority_id: king-county-elections
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261128T213144Z-c2a25ccb86c4.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-king-county-elections-20261115T162150Z-9739a7497d12.json
-  export_generated_at: '2026-11-24T03:44:09Z'
-  jurisdiction_id: city-of-seattle
+    share: 1.0
+    advanced: true
+- race_id: seattle-proposition-1-transit
+  authority: King County Elections
+  capture_evidence: data/manifests/evidence/capture-king-county-elections-20261204T010407Z-e6f87f7e5dba.json
+  ballots_counted: 365493
   outcomes:
   - choice_id: seattle-proposition-1-transit--yes
     votes: 254913
+    share: 0.7297
+    advanced: true
   - choice_id: seattle-proposition-1-transit--no
     votes: 94424
-  race_id: seattle-proposition-1-transit
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '109'
-  vote_total_basis: authority_stated
-  votes_counted: 349337
-  write_in_overrides: []
-  write_in_votes: 0
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    share: 0.2703
+    advanced: false
+- race_id: supreme-court-justice-1
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 2953626
   outcomes:
   - choice_id: supreme-court-justice-1--colleen-melody
-    votes: 1750149
+    votes: 1771757
+    share: 0.6013
+    advanced: true
   - choice_id: supreme-court-justice-1--scott-edwards
-    votes: 1163564
-  race_id: supreme-court-justice-1
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187079'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 2921101
-  write_in_overrides: []
-  write_in_votes: 7388
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    votes: 1174919
+    share: 0.3987
+    advanced: false
+- race_id: supreme-court-justice-3
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 2940843
   outcomes:
   - choice_id: supreme-court-justice-3--david-stevens
-    votes: 1220853
+    votes: 1232992
+    share: 0.4205
+    advanced: false
   - choice_id: supreme-court-justice-3--jaime-michelle-hawk
-    votes: 1678388
-  race_id: supreme-court-justice-3
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187080'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 2908453
-  write_in_overrides: []
-  write_in_votes: 9212
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    votes: 1699444
+    share: 0.5795
+    advanced: true
+- race_id: supreme-court-justice-4
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 2909229
   outcomes:
   - choice_id: supreme-court-justice-4--ian-birk
-    votes: 1413099
+    votes: 1431306
+    share: 0.4937
+    advanced: false
   - choice_id: supreme-court-justice-4--sean-odonnell
-    votes: 1452919
-  race_id: supreme-court-justice-4
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187081'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 2876685
-  write_in_overrides: []
-  write_in_votes: 10667
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    votes: 1468120
+    share: 0.5063
+    advanced: true
+- race_id: supreme-court-justice-5
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 2924590
   outcomes:
   - choice_id: supreme-court-justice-5--theo-angelis
-    votes: 1610211
+    votes: 1630194
+    share: 0.5589
+    advanced: true
   - choice_id: supreme-court-justice-5--dave-larson
-    votes: 1274025
-  race_id: supreme-court-justice-5
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187082'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 2892832
-  write_in_overrides: []
-  write_in_votes: 8596
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: washington-state
+    votes: 1286639
+    share: 0.4411
+    advanced: false
+- race_id: supreme-court-justice-7
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 2922367
   outcomes:
   - choice_id: supreme-court-justice-7--debra-l-stephens
-    votes: 1832383
+    votes: 1854147
+    share: 0.6361
+    advanced: true
   - choice_id: supreme-court-justice-7--todd-a-bloom
-    votes: 1050109
-  race_id: supreme-court-justice-7
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '187083'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 2890609
-  write_in_overrides: []
-  write_in_votes: 8117
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: congressional-district-7
+    votes: 1060801
+    share: 0.3639
+    advanced: false
+- race_id: us-house-7
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 374731
   outcomes:
   - choice_id: us-house-7--pramila-jayapal
-    votes: 323922
+    votes: 328359
+    share: 0.8794
+    advanced: true
   - choice_id: us-house-7--nirav-sheth
-    votes: 44603
-  race_id: us-house-7
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '186953'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 369865
-  write_in_overrides: []
-  write_in_votes: 1340
-- authority: Washington Secretary of State
-  authority_id: wa-secretary-of-state
-  ballots_counted: null
-  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  coverage: whole_jurisdiction
-  coverage_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261115T162151Z-134cc14491c7.json
-  export_generated_at: '2026-11-15T00:59:09.251803Z'
-  jurisdiction_id: congressional-district-9
+    votes: 45013
+    share: 0.1206
+    advanced: false
+- race_id: us-house-9
+  authority: Washington Secretary of State
+  capture_evidence: data/manifests/evidence/capture-wa-secretary-of-state-20261204T172624Z-27d1780a0b3d.json
+  votes_counted: 253644
   outcomes:
   - choice_id: us-house-9--adam-smith
-    votes: 189965
+    votes: 192103
+    share: 0.7629
+    advanced: true
   - choice_id: us-house-9--doug-basler
-    votes: 59320
-  race_id: us-house-9
-  reported_at: null
-  reporting_complete: null
-  source_contest_id: '186955'
-  vote_total_basis: complete_choice_sum
-  votes_counted: 251094
-  write_in_overrides: []
-  write_in_votes: 1809
-schema_version: '1.1'
-status: preliminary
+    votes: 59705
+    share: 0.2371
+    advanced: false

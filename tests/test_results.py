@@ -1645,3 +1645,75 @@ def test_cli_results_ingest_secretary_of_state_requires_at_least_one_race_id(
 
     assert result.exit_code == 1
     assert "requires at least one --race-id" in result.output
+
+
+def test_historical_results_capture_omits_unset_authority_date() -> None:
+    capture = ResultsCapture(
+        kind="certified",
+        captured_at=datetime(2026, 8, 20, tzinfo=UTC),
+        evidence="historical",
+    )
+    assert capture.model_dump(mode="json") == {
+        "kind": "certified",
+        "captured_at": "2026-08-20T00:00:00Z",
+        "evidence": "historical",
+    }
+
+
+def test_dated_certified_results_render_authority_date_without_changing_election_date(
+    tmp_path: Path,
+) -> None:
+    result = _valid_results(tmp_path)
+    first = result.races[0]
+    later = datetime(2026, 8, 20, tzinfo=UTC).date()
+    earlier = datetime(2026, 8, 19, tzinfo=UTC).date()
+    dated = ElectionResults.model_validate(
+        result.model_dump()
+        | {
+            "certified_on": later,
+            "captures": [
+                ResultsCapture(
+                    kind="certified",
+                    captured_at=datetime(2026, 8, 21, tzinfo=UTC),
+                    evidence=first.capture_evidence,
+                    certified_on=earlier,
+                ),
+                ResultsCapture(
+                    kind="certified",
+                    captured_at=datetime(2026, 8, 21, tzinfo=UTC),
+                    evidence="later",
+                    certified_on=later,
+                ),
+            ],
+            "races": [
+                first,
+                first.model_copy(update={"race_id": "other", "capture_evidence": "later"}),
+            ],
+        }
+    )
+    assert dated.certified_on == later
+    assert dated.certification_date_for(first) == earlier
+    assert dated.certification_date_for(dated.races[1]) == later
+    assert result.certification_date_for(first) == result.certified_on
+    assert ElectionResults.model_validate_json(dated.model_dump_json()) == dated
+    with pytest.raises(ValueError, match="latest authority date"):
+        ElectionResults.model_validate(dated.model_dump() | {"certified_on": earlier})
+    with pytest.raises(ValueError, match="authority dates must cover"):
+        ElectionResults.model_validate(dated.model_dump() | {"captures": [dated.captures[0]]})
+
+
+def test_authority_dated_publication_cannot_omit_an_eligible_race(tmp_path: Path) -> None:
+    result = _valid_results(tmp_path)
+    dated = ElectionResults.model_validate(
+        result.model_dump()
+        | {
+            "captures": [
+                capture.model_copy(update={"certified_on": result.certified_on})
+                if capture.kind == "certified"
+                else capture
+                for capture in result.captures
+            ]
+        }
+    )
+    with pytest.raises(ValueError, match="must include every eligible race"):
+        validate_results_inventory(dated, _inventory())

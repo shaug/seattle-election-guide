@@ -14,7 +14,11 @@ from election_guide.authorities.registry import read_authority_registry
 from election_guide.evidence.models import CapturedManifest, UnavailableManifest
 from election_guide.evidence.storage import read_capture_manifest, verify_capture
 from election_guide.inventory.models import Inventory
-from election_guide.results.models import PreliminaryElectionResults, ResultsDocument
+from election_guide.results.models import (
+    ElectionResults,
+    PreliminaryElectionResults,
+    ResultsDocument,
+)
 
 
 def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -> None:
@@ -30,6 +34,13 @@ def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -
         race.race_id for race in results.races
     } != set(races_by_id):
         raise ValueError("preliminary admission must account for every inventory race")
+    if (
+        isinstance(results, ElectionResults)
+        and any(capture.certified_on is not None for capture in results.captures)
+        and {race.race_id for race in results.races}
+        != {race.id for race in inventory.races if race.publication_eligible}
+    ):
+        raise ValueError("authority-dated certification must include every eligible race")
     for race in results.races:
         inventory_race = races_by_id.get(race.race_id)
         if inventory_race is None:
