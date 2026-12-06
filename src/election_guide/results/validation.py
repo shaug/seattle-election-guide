@@ -50,14 +50,19 @@ def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -
             official = next(item for item in results.races if item.race_id == race.race_id)
             if {outcome.choice_id for outcome in official.outcomes} != choice_ids:
                 raise ValueError(f"race {race.race_id!r} must include every ballot choice")
-            # This is the opt-in complete single-seat General admission path.
-            # Initial archive fixtures retain their original semantics. Primaries
-            # can advance two, and a measure's disposition can depend on a
-            # reviewed threshold rather than simple named-choice rank.
-            if inventory.election.election_type != "primary":
-                prevailing = {
-                    outcome.choice_id for outcome in official.outcomes if outcome.advanced
-                }
+            # Keep archival undated results unchanged. Authority-dated
+            # primary candidates can advance up to two; a measure always
+            # needs one reviewed disposition, which is not a plurality rule.
+            prevailing = {outcome.choice_id for outcome in official.outcomes if outcome.advanced}
+            if (
+                inventory.election.election_type == "primary"
+                and inventory_race.race_type == "candidate"
+            ):
+                if not 1 <= len(prevailing) <= min(2, len(choice_ids)):
+                    raise ValueError(
+                        f"race {race.race_id!r} must advance one or two primary candidates"
+                    )
+            else:
                 if len(prevailing) != 1:
                     raise ValueError(f"race {race.race_id!r} must designate one certified outcome")
                 if (

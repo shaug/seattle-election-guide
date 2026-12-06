@@ -1744,25 +1744,27 @@ def test_dated_general_file_requires_all_choices_and_one_outcome(defect: str) ->
         validate_results_inventory(malformed, inventory)
 
 
-def test_dated_primary_can_advance_two_candidates(tmp_path: Path) -> None:
-    base = _valid_results(tmp_path)
-    actual = _inventory()
-    race = next(r for r in actual.races if r.id == base.races[0].race_id)
-    inventory = actual.model_copy(update={"races": [race]})
-    payload = base.model_dump()
-    for entry in payload["captures"]:
-        if entry["kind"] == "certified":
-            entry["certified_on"] = base.certified_on
-    # The authority-dated completeness check now includes the actual third
-    # and fourth ballot choices even though this compact archive test omits them.
-    sample = payload["races"][0]
-    sample["outcomes"] = [
-        {"choice_id": choice.id, "votes": votes, "share": votes / 100, "advanced": i < 2}
-        for i, (choice, votes) in enumerate(zip(race.choices, (40, 30, 20, 10), strict=True))
-    ]
+@pytest.mark.parametrize("advancers", [0, 1, 2, 3, 4])
+def test_dated_primary_candidate_advancement_is_bounded(advancers: int) -> None:
+    legacy = read_results(PROJECT_ROOT / "data/results/wa-2026-primary.yaml")
+    assert isinstance(legacy, ElectionResults)
+    race = next(item for item in _inventory().races if item.id == ASSESSOR_ID)
+    inventory = _inventory().model_copy(update={"races": [race]})
+    actual = next(item for item in legacy.races if item.race_id == race.id)
+    assert len(actual.outcomes) == len(race.choices) == 4
+    capture = next(item for item in legacy.captures if item.evidence == actual.capture_evidence)
+    payload = legacy.model_dump()
+    assessor = actual.model_dump()
+    for i, outcome in enumerate(sorted(assessor["outcomes"], key=lambda x: -int(x["votes"]))):
+        outcome["advanced"] = i < advancers
+    payload["races"] = [assessor]
+    payload["captures"] = [capture.model_dump() | {"certified_on": legacy.certified_on}]
     dated = ElectionResults.model_validate(payload)
-    assert sum(outcome.advanced for outcome in dated.races[0].outcomes) == 2
-    validate_results_inventory(dated, inventory)
+    if 1 <= advancers <= 2:
+        validate_results_inventory(dated, inventory)
+    else:
+        with pytest.raises(ValueError, match="must advance one or two primary candidates"):
+            validate_results_inventory(dated, inventory)
 
 
 def test_dated_measure_follows_its_reviewed_outcome_not_candidate_plurality() -> None:
@@ -1775,3 +1777,25 @@ def test_dated_measure_follows_its_reviewed_outcome_not_candidate_plurality() ->
         outcome["advanced"] = outcome["choice_id"].endswith("--no")
     inventory = read_inventory(PROJECT_ROOT / "data/normalized/wa-2026-general-inventory.json")
     validate_results_inventory(ElectionResults.model_validate(payload), inventory)
+
+
+@pytest.mark.parametrize("dispositions", [0, 1, 2])
+def test_dated_primary_measure_requires_one_disposition(dispositions: int) -> None:
+    legacy = read_results(PROJECT_ROOT / "data/results/wa-2026-primary.yaml")
+    assert isinstance(legacy, ElectionResults)
+    ballot = next(race for race in _inventory().races if race.id == PROPOSITION_ID)
+    inventory = _inventory().model_copy(update={"races": [ballot]})
+    published = next(race for race in legacy.races if race.race_id == ballot.id)
+    capture = next(item for item in legacy.captures if item.evidence == published.capture_evidence)
+    payload = legacy.model_dump()
+    measure = published.model_dump()
+    for i, outcome in enumerate(measure["outcomes"]):
+        outcome["advanced"] = i < dispositions
+    payload["races"] = [measure]
+    payload["captures"] = [capture.model_dump() | {"certified_on": legacy.certified_on}]
+    dated = ElectionResults.model_validate(payload)
+    if dispositions == 1:
+        validate_results_inventory(dated, inventory)
+    else:
+        with pytest.raises(ValueError, match="must designate one certified outcome"):
+            validate_results_inventory(dated, inventory)
