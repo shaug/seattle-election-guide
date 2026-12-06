@@ -1645,3 +1645,157 @@ def test_cli_results_ingest_secretary_of_state_requires_at_least_one_race_id(
 
     assert result.exit_code == 1
     assert "requires at least one --race-id" in result.output
+
+
+def test_historical_results_capture_omits_unset_authority_date() -> None:
+    capture = ResultsCapture(
+        kind="certified",
+        captured_at=datetime(2026, 8, 20, tzinfo=UTC),
+        evidence="historical",
+    )
+    assert capture.model_dump(mode="json") == {
+        "kind": "certified",
+        "captured_at": "2026-08-20T00:00:00Z",
+        "evidence": "historical",
+    }
+
+
+def test_dated_certified_results_render_authority_date_without_changing_election_date(
+    tmp_path: Path,
+) -> None:
+    result = _valid_results(tmp_path)
+    first = result.races[0]
+    later = datetime(2026, 8, 20, tzinfo=UTC).date()
+    earlier = datetime(2026, 8, 19, tzinfo=UTC).date()
+    dated = ElectionResults.model_validate(
+        result.model_dump()
+        | {
+            "certified_on": later,
+            "captures": [
+                ResultsCapture(
+                    kind="certified",
+                    captured_at=datetime(2026, 8, 21, tzinfo=UTC),
+                    evidence=first.capture_evidence,
+                    certified_on=earlier,
+                ),
+                ResultsCapture(
+                    kind="certified",
+                    captured_at=datetime(2026, 8, 21, tzinfo=UTC),
+                    evidence="later",
+                    certified_on=later,
+                ),
+            ],
+            "races": [
+                first,
+                first.model_copy(update={"race_id": "other", "capture_evidence": "later"}),
+            ],
+        }
+    )
+    assert dated.certified_on == later
+    assert dated.certification_date_for(first) == earlier
+    assert dated.certification_date_for(dated.races[1]) == later
+    assert result.certification_date_for(first) == result.certified_on
+    assert ElectionResults.model_validate_json(dated.model_dump_json()) == dated
+    with pytest.raises(ValueError, match="latest authority date"):
+        ElectionResults.model_validate(dated.model_dump() | {"certified_on": earlier})
+    with pytest.raises(ValueError, match="authority dates must cover"):
+        ElectionResults.model_validate(dated.model_dump() | {"captures": [dated.captures[0]]})
+
+
+def test_authority_dated_publication_cannot_omit_an_eligible_race(tmp_path: Path) -> None:
+    result = _valid_results(tmp_path)
+    dated = ElectionResults.model_validate(
+        result.model_dump()
+        | {
+            "captures": [
+                capture.model_copy(update={"certified_on": result.certified_on})
+                if capture.kind == "certified"
+                else capture
+                for capture in result.captures
+            ]
+        }
+    )
+    with pytest.raises(ValueError, match="must include every eligible race"):
+        validate_results_inventory(dated, _inventory())
+
+
+@pytest.mark.parametrize("defect", ["missing-choice", "two-winners", "swapped-winner"])
+def test_dated_general_file_requires_all_choices_and_one_outcome(defect: str) -> None:
+    path = PROJECT_ROOT / "data/results/wa-2026-general.yaml"
+    document = read_results(path)
+    assert isinstance(document, ElectionResults)
+    payload = document.model_dump()
+    seat = next(r for r in payload["races"] if r["race_id"] == "supreme-court-justice-4")
+    if defect == "missing-choice":
+        seat["outcomes"] = [o for o in seat["outcomes"] if o["advanced"]]
+        seat["outcomes"][0]["share"] = 1.0
+        message = "must include every ballot choice"
+    elif defect == "two-winners":
+        for choice in seat["outcomes"]:
+            choice["advanced"] = True
+        message = "must designate one certified outcome"
+    else:
+        for choice in seat["outcomes"]:
+            choice["advanced"] = not choice["advanced"]
+        message = "must match the unique named leader"
+    malformed = ElectionResults.model_validate(payload)
+    inventory = read_inventory(PROJECT_ROOT / "data/normalized/wa-2026-general-inventory.json")
+    with pytest.raises(ValueError, match=message):
+        validate_results_inventory(malformed, inventory)
+
+
+@pytest.mark.parametrize("advancers", [0, 1, 2, 3, 4])
+def test_dated_primary_candidate_advancement_is_bounded(advancers: int) -> None:
+    legacy = read_results(PROJECT_ROOT / "data/results/wa-2026-primary.yaml")
+    assert isinstance(legacy, ElectionResults)
+    race = next(item for item in _inventory().races if item.id == ASSESSOR_ID)
+    inventory = _inventory().model_copy(update={"races": [race]})
+    actual = next(item for item in legacy.races if item.race_id == race.id)
+    assert len(actual.outcomes) == len(race.choices) == 4
+    capture = next(item for item in legacy.captures if item.evidence == actual.capture_evidence)
+    payload = legacy.model_dump()
+    assessor = actual.model_dump()
+    for i, outcome in enumerate(sorted(assessor["outcomes"], key=lambda x: -int(x["votes"]))):
+        outcome["advanced"] = i < advancers
+    payload["races"] = [assessor]
+    payload["captures"] = [capture.model_dump() | {"certified_on": legacy.certified_on}]
+    dated = ElectionResults.model_validate(payload)
+    if 1 <= advancers <= 2:
+        validate_results_inventory(dated, inventory)
+    else:
+        with pytest.raises(ValueError, match="must advance one or two primary candidates"):
+            validate_results_inventory(dated, inventory)
+
+
+def test_dated_measure_follows_its_reviewed_outcome_not_candidate_plurality() -> None:
+    document = read_results(PROJECT_ROOT / "data/results/wa-2026-general.yaml")
+    assert isinstance(document, ElectionResults)
+    payload = document.model_dump()
+    ballot = next(r for r in payload["races"] if r["race_id"] == "initiative-26-638")
+    # Synthetic supermajority failure keeps the prevailing No even with more Yes votes.
+    for outcome in ballot["outcomes"]:
+        outcome["advanced"] = outcome["choice_id"].endswith("--no")
+    inventory = read_inventory(PROJECT_ROOT / "data/normalized/wa-2026-general-inventory.json")
+    validate_results_inventory(ElectionResults.model_validate(payload), inventory)
+
+
+@pytest.mark.parametrize("dispositions", [0, 1, 2])
+def test_dated_primary_measure_requires_one_disposition(dispositions: int) -> None:
+    legacy = read_results(PROJECT_ROOT / "data/results/wa-2026-primary.yaml")
+    assert isinstance(legacy, ElectionResults)
+    ballot = next(race for race in _inventory().races if race.id == PROPOSITION_ID)
+    inventory = _inventory().model_copy(update={"races": [ballot]})
+    published = next(race for race in legacy.races if race.race_id == ballot.id)
+    capture = next(item for item in legacy.captures if item.evidence == published.capture_evidence)
+    payload = legacy.model_dump()
+    measure = published.model_dump()
+    for i, outcome in enumerate(measure["outcomes"]):
+        outcome["advanced"] = i < dispositions
+    payload["races"] = [measure]
+    payload["captures"] = [capture.model_dump() | {"certified_on": legacy.certified_on}]
+    dated = ElectionResults.model_validate(payload)
+    if dispositions == 1:
+        validate_results_inventory(dated, inventory)
+    else:
+        with pytest.raises(ValueError, match="must designate one certified outcome"):
+            validate_results_inventory(dated, inventory)

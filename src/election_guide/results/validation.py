@@ -14,7 +14,11 @@ from election_guide.authorities.registry import read_authority_registry
 from election_guide.evidence.models import CapturedManifest, UnavailableManifest
 from election_guide.evidence.storage import read_capture_manifest, verify_capture
 from election_guide.inventory.models import Inventory
-from election_guide.results.models import PreliminaryElectionResults, ResultsDocument
+from election_guide.results.models import (
+    ElectionResults,
+    PreliminaryElectionResults,
+    ResultsDocument,
+)
 
 
 def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -> None:
@@ -30,11 +34,52 @@ def validate_results_inventory(results: ResultsDocument, inventory: Inventory) -
         race.race_id for race in results.races
     } != set(races_by_id):
         raise ValueError("preliminary admission must account for every inventory race")
+    authority_dated = isinstance(results, ElectionResults) and any(
+        capture.certified_on is not None for capture in results.captures
+    )
+    if authority_dated and {race.race_id for race in results.races} != {
+        race.id for race in inventory.races if race.publication_eligible
+    }:
+        raise ValueError("authority-dated certification must include every eligible race")
     for race in results.races:
         inventory_race = races_by_id.get(race.race_id)
         if inventory_race is None:
             raise ValueError(f"results cite unknown race {race.race_id!r}")
         choice_ids = {choice.id for choice in inventory_race.choices}
+        if authority_dated and isinstance(results, ElectionResults):
+            official = next(item for item in results.races if item.race_id == race.race_id)
+            if {outcome.choice_id for outcome in official.outcomes} != choice_ids:
+                raise ValueError(f"race {race.race_id!r} must include every ballot choice")
+            # Keep archival undated results unchanged. Authority-dated
+            # primary candidates can advance up to two; a measure always
+            # needs one reviewed disposition, which is not a plurality rule.
+            prevailing = {outcome.choice_id for outcome in official.outcomes if outcome.advanced}
+            if (
+                inventory.election.election_type == "primary"
+                and inventory_race.race_type == "candidate"
+            ):
+                if not 1 <= len(prevailing) <= min(2, len(choice_ids)):
+                    raise ValueError(
+                        f"race {race.race_id!r} must advance one or two primary candidates"
+                    )
+            else:
+                if len(prevailing) != 1:
+                    raise ValueError(f"race {race.race_id!r} must designate one certified outcome")
+                if (
+                    inventory.election.election_type == "general"
+                    and inventory_race.race_type == "candidate"
+                ):
+                    top_votes = max(outcome.votes for outcome in official.outcomes)
+                    leaders = {
+                        outcome.choice_id
+                        for outcome in official.outcomes
+                        if outcome.votes == top_votes
+                    }
+                    if len(leaders) != 1 or leaders != prevailing:
+                        raise ValueError(
+                            f"race {race.race_id!r} certified winner must match "
+                            "the unique named leader"
+                        )
         if isinstance(results, PreliminaryElectionResults):
             preliminary = next(item for item in results.races if item.race_id == race.race_id)
             if preliminary.jurisdiction_id != inventory_race.jurisdiction_id:
