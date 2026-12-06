@@ -1,0 +1,23 @@
+{
+  "availability": "captured",
+  "browser_required": false,
+  "byte_length": 45035593,
+  "canonical_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/final-results-report.csv?rev=a316cc48415e48f3898dcb283a5fa5b3&hash=61D06A7E76809A34E57656A75405015B",
+  "capture_method": "manual_upload",
+  "content_sha256": "6d34a988bab36802f66b823a94f9ea03da8cd2fd99a5cd69c1457c55171e7026",
+  "http_status": null,
+  "id": "capture-king-county-elections-20261204T010407Z-20e7467b49ed",
+  "media_type": "text/csv",
+  "published_at": null,
+  "redirect_chain": [],
+  "redistribution": "permitted",
+  "redistribution_note": "Public official election records, captured privately for source review.",
+  "requested_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/final-results-report.csv?rev=a316cc48415e48f3898dcb283a5fa5b3&hash=61D06A7E76809A34E57656A75405015B",
+  "retrieved_at": "2026-12-04T01:04:07.245402Z",
+  "schema_version": "1.0",
+  "source_id": "king-county-elections",
+  "storage_reference": "sha256/6d/6d34a988bab36802f66b823a94f9ea03da8cd2fd99a5cd69c1457c55171e7026.gz",
+  "storage_scope": "repository",
+  "title": "King County final precinct report",
+  "updated_at": null
+}

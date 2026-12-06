@@ -1,0 +1,23 @@
+{
+  "availability": "captured",
+  "browser_required": false,
+  "byte_length": 163019,
+  "canonical_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/2026nov-ballotreconciliation.pdf?rev=3ae31038ae6048a9bc02e817b498feee&hash=967E05EFD3229F602E802E6705BC0247",
+  "capture_method": "pdf",
+  "content_sha256": "a9682288c319873bed41d85a5d01a7edc2fd53a3fc78776c263f86745ba49b41",
+  "http_status": 200,
+  "id": "capture-king-county-elections-20261204T010407Z-3d77a6da9971",
+  "media_type": "application/pdf",
+  "published_at": null,
+  "redirect_chain": [],
+  "redistribution": "permitted",
+  "redistribution_note": "Public official election records, captured privately for source review.",
+  "requested_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/11/2026nov-ballotreconciliation.pdf?rev=3ae31038ae6048a9bc02e817b498feee&hash=967E05EFD3229F602E802E6705BC0247",
+  "retrieved_at": "2026-12-04T01:04:07.845280Z",
+  "schema_version": "1.0",
+  "source_id": "king-county-elections",
+  "storage_reference": "sha256/a9/a9682288c319873bed41d85a5d01a7edc2fd53a3fc78776c263f86745ba49b41",
+  "storage_scope": "repository",
+  "title": "King County ballot reconciliation",
+  "updated_at": null
+}
