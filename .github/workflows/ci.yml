@@ -304,6 +304,13 @@ jobs:
         SEG_693_CHECKPOINT_ID: ${{ steps.checkpoint.outputs.artifact-id }}
         SEG_693_CHECKPOINT_DIGEST: ${{ steps.checkpoint.outputs.artifact-digest }}
       run: uv run election-guide release automation cancellation-checkpoint --phase seal --output-dir dist/cancellation
+    - name: Inspect existing terminal pre-upload disposition
+      id: disposition
+      if: github.event_name == 'push' && steps.request.outputs.requests_release == 'true'
+      run: uv run election-guide release automation cancellation-disposition --phase inspect
+    - name: Authenticate historical cancellation disposition
+      if: steps.disposition.outputs.capture == 'true'
+      run: uv run election-guide release automation cancellation-disposition --phase authenticate
     - name: Preserve release
       uses: actions/upload-artifact@v4
       with:
@@ -399,7 +406,7 @@ jobs:
     - publication-evidence
     - publish
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ needs.publish.outputs.checkpoint_id != '' && 20 || 10 }}
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read
@@ -678,6 +685,9 @@ jobs:
             --request config/hosting/preupload-failure.json \
             --output dist/preupload-disposition.json
         fi
+    - name: Record protected terminal pre-upload cancellation
+      if: github.event_name == 'push'
+      run: uv run election-guide release automation cancellation-disposition --phase record
     - name: Preserve publication-evidence
       uses: actions/upload-artifact@v4
       with:

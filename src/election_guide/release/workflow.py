@@ -197,7 +197,11 @@ def require_no_unverified_uploads(
     repository: str, *, successor: PublicationResult | None = None
 ) -> None:
     """An uncertain earlier upload must be verified before admitting another release."""
-    from election_guide.release import cancellation_handoff, cancelled_upload
+    from election_guide.release import (
+        cancellation_disposition,
+        cancellation_handoff,
+        cancelled_upload,
+    )
 
     recovery = (
         successor is not None
@@ -206,7 +210,19 @@ def require_no_unverified_uploads(
         == cancellation_handoff.SUCCESSOR
     )
     original_rows = 0
-    for row in read_rows(f"repos/{repository}/deployments?environment=production&per_page=100"):
+    rows = read_rows(f"repos/{repository}/deployments?environment=production&per_page=100")
+    disposition = None
+    if not recovery and repository == cancellation_disposition.REPOSITORY:
+        disposition = cancellation_disposition.reviewed_request()
+        matches = [row for row in rows if row.get("id") == disposition.github_deployment_id]
+        if len(matches) != 1:
+            raise ValueError("missing or ambiguous original cancellation deployment")
+        if (
+            cancelled_upload.sha(canonical_json_bytes(matches[0]))
+            != cancelled_upload.MANAGED_ROW_SHA256
+        ):
+            raise ValueError("original managed cancellation row changed")
+    for row in rows:
         if recovery and row.get("id") == cancelled_upload.DEPLOYMENT_ID:
             if (
                 cancelled_upload.sha(canonical_json_bytes(row))
@@ -241,7 +257,8 @@ def require_no_unverified_uploads(
         ]
         from election_guide.release.preupload import DISPOSITION_ERROR
 
-        if verified and any(record.error == DISPOSITION_ERROR for record in records):
+        cancelled = disposition is not None and row.get("id") == disposition.github_deployment_id
+        if verified and (cancelled or any(record.error == DISPOSITION_ERROR for record in records)):
             raise ValueError("verified original upload contradicts its pre-upload disposition")
         if not verified:
             from election_guide.release.preupload import load_preupload_dispositions
@@ -253,6 +270,11 @@ def require_no_unverified_uploads(
                 and record.state == "published"
                 and deployment_payload(record.publication) == identity.model_dump(mode="json")
             ]
+            if cancelled and disposition is not None:
+                if len(publications) != 1:
+                    raise ValueError("cancellation requires one matching original publication")
+                cancellation_disposition.require_recorded(disposition, publications[0])
+                continue
             if publications and load_preupload_dispositions(publications[0], row):
                 continue
             raise ValueError(
