@@ -891,6 +891,20 @@ def fetch_artifact_command(
         _failed(error)
 
 
+@app.command("inspect-preupload-cancellation")
+def inspect_preupload_cancellation_command(
+    wrapper: Annotated[Path, typer.Option()], promotion_wrapper: Annotated[Path, typer.Option()]
+) -> None:
+    """Inspect the original skipped step with read-only GitHub access."""
+    from election_guide.release.cancelled_upload import inspect_cancellation
+
+    try:
+        inspect_cancellation(wrapper, promotion_wrapper)
+        typer.echo("Original deploy job skipped its uploader. Historical observation only.")
+    except (OSError, ValueError) as error:
+        _failed(error)
+
+
 @app.command("record-preupload-disposition")
 def record_preupload_disposition_command(
     request: Annotated[Path, typer.Option()], output: Annotated[Path, typer.Option()]
