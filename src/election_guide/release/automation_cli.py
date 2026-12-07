@@ -691,7 +691,15 @@ def retain_publication_command(publication: Annotated[Path, typer.Option()]) -> 
             verification_sha256=None,
             error=None,
         )
-        ids = retain_evidence(receipt, issue_number=request.issue_number, reports={})
+        from election_guide.release import cancellation_handoff as handoff
+
+        reports = {}
+        if result.published.candidate.declaration.release_version == handoff.SUCCESSOR:
+            producer = handoff.protected_push()
+            if producer != receipt.producer:
+                raise ValueError("recovery publication differs from protected checkpoint producer")
+            reports = handoff.checkpoint_reports(producer)
+        ids = retain_evidence(receipt, issue_number=request.issue_number, reports=reports)
         typer.echo(json.dumps({"state": "published", "comment_ids": ids}))
     except (OSError, ValueError) as error:
         record_evidence_failure(publication.parent, error)
@@ -889,6 +897,54 @@ def fetch_artifact_command(
         output_ref.write_bytes(canonical_json_bytes(reference.model_dump(mode="json")))
     except (OSError, ValueError) as error:
         _failed(error)
+
+
+@app.command("inspect-preupload-cancellation")
+def inspect_preupload_cancellation_command(
+    wrapper: Annotated[Path, typer.Option()], promotion_wrapper: Annotated[Path, typer.Option()]
+) -> None:
+    """Inspect the original skipped step with read-only GitHub access."""
+    from election_guide.release.cancelled_upload import inspect_cancellation
+
+    try:
+        inspect_cancellation(wrapper, promotion_wrapper)
+        typer.echo("Original deploy job skipped its uploader. Historical observation only.")
+    except (OSError, ValueError) as error:
+        _failed(error)
+
+
+@app.command("cancellation-checkpoint")
+def cancellation_checkpoint_command(
+    phase: Annotated[str, typer.Option()],
+    output_dir: Annotated[Path, typer.Option()],
+) -> None:
+    """Validate the reviewed request, capture on main, or authenticate the completed seal."""
+    import os
+
+    from election_guide.release import cancellation_handoff as handoff
+
+    try:
+        if (
+            resolve_release(DEFAULT_SITE, repository=Path.cwd()).current.release_version
+            != handoff.SUCCESSOR
+        ):
+            return
+        if phase == "review" and os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+            event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+            pr = event["pull_request"]
+            handoff.incident.require_fields(pr, number=handoff.PR)
+            handoff.incident.require_fields(pr["base"], ref="main", sha=handoff.incident.SOURCE)
+            handoff.checked_baseline(handoff.reviewed_request(os.environ["GITHUB_SHA"]))
+        elif phase == "capture":
+            handoff.capture(output_dir)
+            with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
+                stream.write("captured=true\n")
+        elif phase == "seal":
+            handoff.seal()
+        else:
+            raise ValueError("invalid cancellation checkpoint phase or event")
+    except (KeyError, OSError, ValueError) as error:
+        _failed(ValueError(str(error)))
 
 
 @app.command("record-preupload-disposition")

@@ -193,9 +193,28 @@ def admit_upload(
     return state
 
 
-def require_no_unverified_uploads(repository: str) -> None:
+def require_no_unverified_uploads(
+    repository: str, *, successor: PublicationResult | None = None
+) -> None:
     """An uncertain earlier upload must be verified before admitting another release."""
+    from election_guide.release import cancellation_handoff, cancelled_upload
+
+    recovery = (
+        successor is not None
+        and repository == cancelled_upload.REPOSITORY
+        and successor.published.candidate.declaration.release_version
+        == cancellation_handoff.SUCCESSOR
+    )
+    original_rows = 0
     for row in read_rows(f"repos/{repository}/deployments?environment=production&per_page=100"):
+        if recovery and row.get("id") == cancelled_upload.DEPLOYMENT_ID:
+            if (
+                cancelled_upload.sha(canonical_json_bytes(row))
+                != cancelled_upload.MANAGED_ROW_SHA256
+            ):
+                raise ValueError("conflicting original #693 deployment")
+            original_rows += 1
+            continue
         payload = row.get("payload")
         if isinstance(payload, str):
             payload = json.loads(payload)
@@ -241,6 +260,10 @@ def require_no_unverified_uploads(repository: str) -> None:
                 "use verification-only recovery before any new upload"
             )
         validate_deployment(row, verified[0].publication)
+    if recovery and successor is not None:
+        if original_rows != 1:
+            raise ValueError("expected one original #693 managed intent")
+        cancellation_handoff.admit_successor(successor)
 
 
 def create_deployment(publication: PublicationResult) -> int:
@@ -248,7 +271,7 @@ def create_deployment(publication: PublicationResult) -> int:
     if deployment_rows(publication):
         raise ValueError("existing deployment requires verification-only recovery")
     candidate = publication.published.candidate
-    require_no_unverified_uploads(candidate.producer.repository)
+    require_no_unverified_uploads(candidate.producer.repository, successor=publication)
     deployment = post_object(
         f"repos/{candidate.producer.repository}/deployments",
         {

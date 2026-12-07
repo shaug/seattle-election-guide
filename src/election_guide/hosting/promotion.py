@@ -263,13 +263,19 @@ def verify_merged_release_source(repository: Path, *, source_sha: str) -> int:
     return number
 
 
-def _artifact_available(reference: ArtifactRef) -> bool:
+def _artifact_available(
+    reference: ArtifactRef, *, listed_metadata: dict[str, Any] | None = None
+) -> bool:
     try:
         metadata = _read(f"repos/{reference.producer.repository}/actions/artifacts/{reference.id}")
     except ValueError as error:
         if re.search(r"\bHTTP 404\b", str(error)):
             return False
         raise
+    if listed_metadata is not None and canonical_json_bytes(metadata) != canonical_json_bytes(
+        listed_metadata
+    ):
+        raise ValueError("artifact listing differs from the individual metadata response")
     workflow = _mapping(metadata.get("workflow_run"), "artifact producer")
     if (
         metadata.get("id") != reference.id
@@ -336,9 +342,11 @@ def _download_artifact(reference: ArtifactRef, destination: Path) -> None:
             raise ValueError("artifact wrapper is unreadable") from error
 
 
-def verify_actions_artifact(reference: ArtifactRef) -> None:
+def verify_actions_artifact(
+    reference: ArtifactRef, *, listed_metadata: dict[str, Any] | None = None
+) -> None:
     """Verify ID, wrapper digest, repository/workflow and producing attempt window."""
-    if not _artifact_available(reference):
+    if not _artifact_available(reference, listed_metadata=listed_metadata):
         raise ValueError(
             "captured Actions artifact is missing or expired; recover the exact source"
         )

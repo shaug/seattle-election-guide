@@ -92,7 +92,9 @@ def sha(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def wrapper_members(reference: ArtifactRef, content: bytes) -> dict[str, bytes]:
+def wrapper_members(
+    reference: ArtifactRef, content: bytes, *, expected: frozenset[str] = frozenset(MEMBERS)
+) -> dict[str, bytes]:
     if len(content) != reference.digest.size or sha(content) != reference.digest.sha256:
         raise ValueError("pre-upload wrapper differs from authenticated artifact")
     if len(content) > 1_000_000:
@@ -100,7 +102,10 @@ def wrapper_members(reference: ArtifactRef, content: bytes) -> dict[str, bytes]:
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             infos = archive.infolist()
-            if len(infos) != len(MEMBERS) or {item.filename for item in infos} != MEMBERS:
+            if (
+                len(infos) != len(expected)
+                or frozenset(item.filename for item in infos) != expected
+            ):
                 raise ValueError("pre-upload wrapper has missing, duplicate or unsupported members")
             if sum(item.file_size for item in infos) > 1_000_000 or any(
                 item.is_dir()
