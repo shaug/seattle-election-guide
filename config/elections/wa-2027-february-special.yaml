@@ -1,0 +1,67 @@
+{
+  "election": {
+    "election_date": "2027-02-09",
+    "election_scope": "municipal",
+    "election_type": "special",
+    "id": "wa-2027-february-special",
+    "name": "2027 Washington February Special Election",
+    "official_url": "https://kingcounty.gov/en/dept/elections/election-information/2027/february-special",
+    "state": "WA",
+    "state_jurisdiction_id": "washington-state",
+    "target_jurisdiction_ids": [
+      "city-of-seattle"
+    ]
+  },
+  "jurisdictions": [
+    {
+      "aliases": [
+        "Seattle"
+      ],
+      "election_id": "wa-2027-february-special",
+      "id": "city-of-seattle",
+      "kind": "city",
+      "name": "City of Seattle",
+      "parent_id": "king-county",
+      "seattle_explanation": "The target citywide ballot geography is the City of Seattle.",
+      "seattle_relationship": "citywide",
+      "state_code": null
+    },
+    {
+      "aliases": [],
+      "election_id": "wa-2027-february-special",
+      "id": "king-county",
+      "kind": "county",
+      "name": "King County",
+      "parent_id": "washington-state",
+      "seattle_explanation": "The City of Seattle is within King County.",
+      "seattle_relationship": "contains_city",
+      "state_code": null
+    },
+    {
+      "aliases": [
+        "WA",
+        "Washington"
+      ],
+      "election_id": "wa-2027-february-special",
+      "id": "washington-state",
+      "kind": "state",
+      "name": "State of Washington",
+      "parent_id": null,
+      "seattle_explanation": "Seattle is in the State of Washington.",
+      "seattle_relationship": "contains_city",
+      "state_code": "WA"
+    }
+  ],
+  "races": [],
+  "schema_version": "1.0",
+  "scoring_policy": {
+    "id": "unweighted-progressive-v1",
+    "path": "config/scoring/default.yaml",
+    "version": "1.0"
+  },
+  "source_panel": {
+    "id": "wa-2027-february-special-sources",
+    "path": "config/sources/wa-2027-february-special.yaml",
+    "version": "1.0"
+  }
+}

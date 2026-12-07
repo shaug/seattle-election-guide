@@ -10,6 +10,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
+from election_guide.calendar import read_election_calendar
 from election_guide.cli import app
 from election_guide.initialization import (
     initialize_election,
@@ -92,6 +93,28 @@ def test_cli_initializes_repeatable_scoped_configuration_without_collection(
     assert validated.exit_code == 0, validated.output
     assert "source panel wa-2027-seattle-general-sources@1.0" in validated.stdout
     assert "scoring unweighted-progressive@2.0" in validated.stdout
+
+
+def test_february_special_seed_reproduces_the_municipal_configuration(tmp_path: Path) -> None:
+    election_id = "wa-2027-february-special"
+    directory = Path("config/elections")
+    generated = tmp_path / f"{election_id}.yaml"
+    configuration, _ = initialize_election(directory / f"{election_id}.seed.yaml", generated)
+    assert generated.read_bytes() == (directory / generated.name).read_bytes()
+
+    calendar = read_election_calendar(Path("config/calendar/elections.yaml")).election(election_id)
+    assert configuration.election.id == calendar.id
+    assert configuration.election.election_date == calendar.election_date
+    assert configuration.election.election_type == calendar.election_type == "special"
+    assert configuration.election.election_scope == calendar.election_scope == "municipal"
+    assert configuration.election.state == calendar.state == "WA"
+    assert configuration.election.target_jurisdiction_ids == ["city-of-seattle"]
+    assert {item.id: item.parent_id for item in configuration.jurisdictions} == {
+        "washington-state": None,
+        "king-county": "washington-state",
+        "city-of-seattle": "king-county",
+    }
+    assert configuration.races == []
 
 
 def test_wa_2026_general_initialization_is_reproducible_and_complete(

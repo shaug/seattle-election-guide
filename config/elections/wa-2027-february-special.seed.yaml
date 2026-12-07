@@ -1,0 +1,46 @@
+schema_version: "1.0"
+election:
+  id: wa-2027-february-special
+  name: 2027 Washington February Special Election
+  election_type: special
+  election_scope: municipal
+  election_date: 2027-02-09
+  state: WA
+  state_jurisdiction_id: washington-state
+  official_url: https://kingcounty.gov/en/dept/elections/election-information/2027/february-special
+  target_jurisdiction_ids:
+    - city-of-seattle
+# Intended registry for the later source-panel freeze.
+source_panel:
+  id: wa-2027-february-special-sources
+  version: "1.0"
+  path: config/sources/wa-2027-february-special.yaml
+scoring_policy:
+  id: unweighted-progressive-v1
+  version: "1.0"
+  path: config/scoring/default.yaml
+jurisdictions:
+  - id: washington-state
+    name: State of Washington
+    kind: state
+    state_code: WA
+    aliases: [WA, Washington]
+    seattle_relationship: contains_city
+    seattle_explanation: Seattle is in the State of Washington.
+  - id: king-county
+    name: King County
+    kind: county
+    parent_id: washington-state
+    seattle_relationship: contains_city
+    seattle_explanation: The City of Seattle is within King County.
+  - id: city-of-seattle
+    name: City of Seattle
+    kind: city
+    parent_id: king-county
+    aliases: [Seattle]
+    seattle_relationship: citywide
+    seattle_explanation: The target citywide ballot geography is the City of Seattle.
+# On 2026-12-07 the County's unofficial list contained only Mercer Island School
+# District No. 400, outside Seattle. Official inventory review belongs to #794.
+# https://info.kingcounty.gov/kcelections/Vote/contests/ballotmeasures.aspx?eid=59
+races: []
