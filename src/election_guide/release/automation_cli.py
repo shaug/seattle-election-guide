@@ -913,44 +913,14 @@ def inspect_preupload_cancellation_command(
         _failed(error)
 
 
-@app.command("cancellation-review")
-def cancellation_review_command(
-    head: Annotated[str, typer.Option()],
-    purpose: Annotated[str, typer.Option()] = "review",
-    reviewed_at: Annotated[str, typer.Option()] = "",
-    review_sha256: Annotated[str, typer.Option()] = "",
-) -> None:
-    """Render the exact reviewer statement or owner signing input. Never signs or posts."""
-    from election_guide.release import cancellation_approval as approval
-
-    try:
-        tree = approval.local_subject(head)
-        if purpose == "review":
-            typer.echo(approval.review_text(head, tree), nl=False)
-        elif purpose == "verify":
-            from datetime import UTC, datetime
-
-            approval.authenticate(head, tree, datetime.now(UTC))
-            typer.echo("Both decisions verified for the reviewed head.")
-        else:
-            typer.echo(
-                approval.signing_bytes(head, tree, reviewed_at, review_sha256, purpose).decode(),
-                nl=False,
-            )
-    except (OSError, ValueError) as error:
-        _failed(error)
-
-
 @app.command("cancellation-checkpoint")
 def cancellation_checkpoint_command(
     phase: Annotated[str, typer.Option()],
     output_dir: Annotated[Path, typer.Option()],
 ) -> None:
-    """Check the independent decision, capture on main, or authenticate the completed seal."""
+    """Validate the reviewed request, capture on main, or authenticate the completed seal."""
     import os
-    from datetime import UTC, datetime
 
-    from election_guide.release import cancellation_approval as approval
     from election_guide.release import cancellation_handoff as handoff
 
     try:
@@ -962,9 +932,9 @@ def cancellation_checkpoint_command(
         if phase == "review" and os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
             event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
             pr = event["pull_request"]
-            approval.incident.require_fields(pr, number=approval.PR)
-            tree = approval.workflow.git(Path.cwd(), "rev-parse", "HEAD^{tree}")
-            approval.authenticate(pr["head"]["sha"], tree, datetime.now(UTC))
+            handoff.incident.require_fields(pr, number=handoff.PR)
+            handoff.incident.require_fields(pr["base"], ref="main", sha=handoff.incident.SOURCE)
+            handoff.checked_baseline(handoff.reviewed_request(os.environ["GITHUB_SHA"]))
         elif phase == "capture":
             handoff.capture(output_dir)
             with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:

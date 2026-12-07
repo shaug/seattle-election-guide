@@ -1,0 +1,30 @@
+{
+  "first_witness_expiry": "2026-12-13T17:23:04Z",
+  "issue": 693,
+  "kind": "seg-693-skipped-sole-uploader-v1",
+  "original": {
+    "actions_deployment": 8329693212,
+    "attempt": 2,
+    "job": 146174960550,
+    "managed_deployment": 8329819908,
+    "promotion_artifact": 16000325983,
+    "release": "2026-general.145",
+    "source": "6611026767adcad8e146c6d9e8596bc29cedb4f0",
+    "upload_artifact": 16000317733,
+    "workflow_run": 47675790447
+  },
+  "production_baseline": {
+    "deployment_id": 8323055470,
+    "git_commit": "f1b63223a013f29ed583de9e5d80619a0b5d774a",
+    "manifest_sha256": "4d01193232103fb2161a363ec0067c3ec7264763321d74b8c07cd44b6962b85b",
+    "production_origin": "https://seattleelections.guide",
+    "repository": "shaug/seattle-election-guide",
+    "snapshot_sha256": "f257d9abc008c6a075d64755680f5dc4f637b125218b7c4216065c9e1cc34ddc"
+  },
+  "pull_request": 797,
+  "repository": "shaug/seattle-election-guide",
+  "successor": {
+    "declaration_sha256": "aac34e544f9f79190693129237eef9f505f7cbb023cd87ec30bffcbdd7a31638",
+    "release": "2026-general.146"
+  }
+}

@@ -1,32 +1,38 @@
-# Review procedure for the General145 cancellation
+# Recover the General145 cancelled upload
 
-**Draft • hold closed • Refs #693.** General145 was published. Its original
-deploy job skipped the only production uploader. The last evidenced production
-release is General144. Scott Haug authorized preparation and review. The
-General146 declaration in this draft proposes a successor. Merging that
-declaration requests normal publication and promotion. Keep the draft unmerged
-while any condition below is open. [Certified results PR](https://github.com/shaug/seattle-election-guide/pull/796) · [Source job](https://github.com/shaug/seattle-election-guide/actions/runs/47675790447/job/146174960550)
+General145 was published. GitHub recorded its deploy job skipping the only step
+with provider credentials. General146 requests delivery of the same 52 certified
+races through the normal production workflow. The protected request applies to
+PR #797, directly atop General145, and to its first merged push only.
+[Certified results PR](https://github.com/shaug/seattle-election-guide/pull/796) · [Original job](https://github.com/shaug/seattle-election-guide/actions/runs/47675790447/job/146174960550)
 
-## Approval available on this repository
+## Review and approval
 
-The owner `shaug` (GitHub user 52272) authored #797 and is its sole repository
-collaborator. The main branch requires a strict `check` and zero approving
-reviews. Production permits only the main branch and has no required reviewer.
-The existing verify-release dispatch authenticates its caller, but has no
-cancellation mode. The typed decisions below travel through the public PR and
-are enforced by the required check and again by protected main CI. A draft,
-chat statement, agent login or otherwise green CI run supplies no decision.
+The repository has one collaborator, owner `shaug` (GitHub user 52272). Main
+requires an up-to-date passing `check`. The branch requires zero approving
+reviews and the production environment admits only main. The owner’s ordinary
+protected squash merge of #797 authorizes the committed incident request and
+the .146 declaration. CI verifies the PR author, merger, reviewed tree, squash
+SHA, parent and selected main tip. The required PR check reads the pinned
+request and checks the .144 baseline on the existing candidate.
 
-The owner has registered Ed25519 signing key 1241342, fingerprint
-`SHA256:aFGFLmmCanLJRaIOGCXJ7H4ace0PkMoTLX2LqrWfWEQ`. Registration establishes the
-public key. The owner must actually control the signing operation independently
-of the author and collector. Keep the hold if this custody cannot be established.
-Scott can be the single human reviewer using that independently controlled
-key and his existing audit reads. He signs the scoped first-hand finding and
-evidence-only mandate, then a separate exact-successor decision. Root must
-independently verify actual signing custody and access to the scoped private
-record before delivery. The protected read-only publication job captures its
-own GitHub evidence. A shared author login alone cannot produce this receipt.
+A single reviewer can inspect the exact PR head, the typed request at
+`config/hosting/cancellation-693.json`, the original source witnesses below
+and the hosted candidate-review artifact, including notes, validation and both
+screenshots. Compare the 52 certified race records and provenance to the .145
+canonical archive and the presentation to its original promotion. Inspect
+the reconciled Position 4 and both certification dates. Check that the ordinary
+required CI passed for that head before using the normal protected merge.
+
+The prior manual Pages audit recorded a positive control at 08:18:37.050 UTC
+on December 6 and zero exact-project events in the 17:15–17:36 UTC window
+under its recorded filters. Retention, ingestion delay and event coverage limit
+that observation. Scott separately reported checking deployment evidence.
+Neither statement enters the classifier. The historical finding comes from
+GitHub’s terminal step record interpreted against the pinned credential route.
+This follows the [#757 precedent](https://github.com/shaug/seattle-election-guide/issues/757).
+A separate signature would establish who attested to a manual search. It would
+add no evidence about whether this job executed step 18.
 
 ## Source witness
 
@@ -46,132 +52,42 @@ retained wrapper bytes. Require live availability at first capture. The
 read-only `release automation inspect-preupload-cancellation` command takes
 `--wrapper` and `--promotion-wrapper` for the retained ZIPs. It checks the
 original GitHub observation, both complete wrappers and the earlier deadline.
-Its terminal text has no standing as an issuer. It has no caller in CI.
+The CLI prints an observation. Protected capture independently runs the same inspector.
 The protected publication build has the necessary deployment and artifact
 reads. The subsequent publication-evidence job only reads its authenticated
 checkpoint and attaches a compact copy to the successor's own publication.
 
-## One reviewer and two owner decisions
+## Protected execution
 
-1. Check out the exact #797 head against the original main above. Inspect its
-   candidate-review notes, validation and both screenshots. Compare all 52 race
-   records, all provenance and existing Updates with the original canonical
-   archive. Verify the reconciled Position 4 and both certification dates.
-2. Independently read the intended account's official Pages audit surface and
-   the served .144 manifest. For December 6 UTC query the Pages product, ascending
-   order, limit 50, from 08:17:30 to 08:20:30 and from 17:15 to 17:36. Exhaust
-   pagination in both windows. Verify the successful deployment collection POST
-   at 08:18:37.050 and the exact-project incident result. Retain the account,
-   read authority, timestamps, filters, page counts, endpoint semantics and
-   coverage limits privately. The retained inventory covered 20 of 344
-   deployments. The scoped audit can corroborate what the original job did.
-   It cannot rule out deletion, ingestion delay or unlogged actions.
-3. The human reviewer retains the exact scoped observation in independently
-   retrievable, access-controlled storage. Record its immutable version, actual
-   collection time, query coverage and limitations. Compute its SHA-256. Permit
-   the integrator to reproduce the hash privately. The public decision binds
-   these bytes by digest and carries the actual review time. It does not make
-   the private observation a provider-signed export. Generate the expected
-   factual statement on the exact reviewed checkout.
+Before normal .146 publication, the read-only publication job fetches the
+original source witnesses and archive. Its own live Updates check resolves the
+canonical production origin against the last verified upload. It must match the
+reviewed .144 source, deployment 8323055470, manifest and snapshot digests.
+The preserved report also identifies the exact verified staging manifest.
 
-```bash
-head_sha=$(git rev-parse HEAD)
-uv run election-guide release automation cancellation-review --head "$head_sha"
-gh api users/shaug/ssh_signing_keys --jq '.[] | select(.id == 1241342) | .key' > "$private_dir/owner.pub"
-ssh-keygen -lf "$private_dir/owner.pub"
-```
+The job seals both original wrappers, the canonical .145 archive, the reviewed
+request, its observed GitHub and public production facts, and a manifest binding
+their hashes to the PR head, tree and CI producer. It authenticates the
+checkpoint's ID, digest, producer and contents by reading it back. Both the
+artifact timestamps and the successful readback step’s completion must precede
+**December 13, 2026 at 17:23:04 UTC**. Missing or late capture stops publication.
 
-4. Only after verifying every assertion, the owner can use the existing
-   independently controlled signing device for the two decisions. The first
-   grants evidence-only authority and explicitly attests to the review and
-   signing custody. The second authorizes the exact successor after a timely
-   seal and all ordinary gates. Each signature binds the same observation
-   digest, actual review time, PR head, tree, declaration, predecessor, original
-   job and audit scope. Set `reviewed_at` to the actual UTC time ending in
-   `Z`; set `review_sha256` to the lowercase digest of the retained record.
-   Keep all generated files outside the checkout. These commands require the
-   authorized human's signing device. An author worker must never run them.
+The .146 publication-evidence job retains the compact report and checkpoint
+identity on .146's existing sealed publication. The full checkpoint has seven-day
+Actions retention. A retained local copy can support investigation. Admission
+requires the exact live checkpoint from the protected producer.
 
-```bash
-for purpose in seg-693-evidence-v1 seg-693-successor-v1; do
-  uv run election-guide release automation cancellation-review --head "$head_sha" \
-    --reviewed-at "$reviewed_at" --review-sha256 "$review_sha256" --purpose "$purpose" \
-    > "$private_dir/$purpose.json"
-  ssh-keygen -Y sign -f "$owner_signing_key" -n "$purpose" "$private_dir/$purpose.json"
-done
-{
-  echo 'SEG-693 owner decision v1'
-  jq -n --arg reviewed_at "$reviewed_at" --arg review_sha256 "$review_sha256" \
-    --rawfile capture_signature "$private_dir/seg-693-evidence-v1.json.sig" \
-    --rawfile successor_signature "$private_dir/seg-693-successor-v1.json.sig" \
-    '{reviewed_at:$reviewed_at,review_sha256:$review_sha256,capture_signature:$capture_signature,successor_signature:$successor_signature}'
-} > "$private_dir/owner-decision.txt"
-```
+Under the ordinary production deployment lock, the deploy job runs a fresh
+Updates check. Before creating its own intent it validates the checkpoint,
+successful recorder, sealed publication, original latest attempt, job, both
+deployment rows and statuses, complete and partial evidence, and all other
+managed holds. A contradictory observation, replay, different candidate or
+moved main stops this handoff. The checkpoint-bearing job has twenty minutes.
+General145 reached its former ten-minute timeout during intent creation.
 
-   The owner can post the exact file as one unedited #797 comment. One reviewer
-   can reproduce verification of both signatures, current key registration and
-   the exact checkout using the command below. Re-run the required PR check
-   on that same head. Deletion, edit, a conflicting owner decision, or key
-   removal stops admission. The owner can withdraw while preserving history
-   by posting another comment beginning with the same decision heading.
-
-```bash
-uv run election-guide release automation cancellation-review --head "$head_sha" --purpose verify
-```
-
-## Protected execution and acceptance
-
-The required publication lane preserves the candidate-review artifact before
-checking the human decisions. Only the first main push of the ordinary #797
-squash, directly atop General145, can capture evidence. The reviewed head and
-merged source must have the same Git tree. Dispatch, rerun, fork, changed
-request, different source or changed main stops the handoff.
-
-Before publication, the credential-free recorder independently downloads both
-original wrappers and the canonical .145 asset. It checks the source, job,
-all 23 steps, both complete rows and histories, original publication, peeled tag,
-live metadata and exact bytes. Its immutable Actions artifact contains the three
-public archives, authenticated GitHub observation, scoped signed decision and a
-member digest manifest. Private account logs stay with the independent reader.
-Protected CI passes the artifact ID and wrapper digest through job outputs and
-reads back every member. The trusted runner must finish readback before expiry. Its successful step's
-GitHub completion time and the artifact's creation and update times must precede
-**December 13, 2026 at 17:23:04 UTC**. A partial capture cannot start publication.
-
-The original deploy job ran from 17:23:54 to 17:33:57 UTC against a ten-minute
-limit. The checkpoint-bearing successor job gets twenty minutes for the ordinary
-checks, readback and upload under the same lock.
-
-The normal .146 publication retains the compact manifest, signed human decisions,
-source witness, original intent wrapper and checkpoint reference in its existing
-sealed evidence protocol. General145's publication and deployment rows remain
-intact. The complete checkpoint follows the repository's seven-day Actions
-retention. While held, retain the exact complete checkpoint privately and
-verify its SHA-256 against the durable reference. It only works for the same
-original successor push while that independently retrievable checkpoint exists.
-A local copy, expired checkpoint or later run cannot release the hold.
-
-Immediately before creating the .146 owned intent, the existing serialized
-deploy job revalidates both live human decisions and their signatures, the
-complete matching .146 publication report, original latest attempt and job,
-both original deployment rows and histories, all complete and partial source
-evidence and every unrelated intent. It still requires ordinary selection,
-switch, Updates, published releases, same-source exclusion and promotion.
-The exception applies only to the original .145 row for that .146 publication.
-Later releases get no standing exception from this request.
-
-Use only the successor's own normal uploader, durable receipt and both strict
-production probes. Independently reconcile the live manifest, canonical archive,
-all certified results and public presentation before resolving #693. General145
-remains published and unshipped. The original GET-503 procedure and
-verification-only recovery keep their separate prerequisites.
-[Precedent #757](https://github.com/shaug/seattle-election-guide/issues/757)
-
-## Stop and rollback
-
-Before integration, withdraw either decision to keep admission closed. An
-interruption before a complete timely checkpoint, a failed or uncertain new
-upload, or changed source or custody requires a fresh incident decision.
-Preserve all records. If actual upload evidence appears, evaluate the producing
-run's supported verification-only route. Rollback requires its own reviewed
-release decision.
+The successor still runs ordinary selection, release switch, verified promotion,
+its own upload and both strict production probes. Preserve the original .145
+records and all evidence. Reconcile the live manifest, canonical archive,
+certified results and presentation before resolving #693. If an upload becomes
+uncertain, follow verification-only recovery for its actual producing run.
+Rollback requires its own reviewed release decision.

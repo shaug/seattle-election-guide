@@ -587,6 +587,14 @@ verification-only recovery retain their normal single CI producer and intent.
 Already successful verification is idempotent and cannot reorder an older production deployment.
 `make hosting-deploy` deliberately fails with these recovery instructions.
 
+For #693 the authenticated terminal record identifies a skipped sole credentialed
+upload step at the pinned original workflow. Protected #797 can authorize just
+General146 for the exact .145 intent. The read-only publication job verifies both
+original deployment rows, both wrappers and the served .144 baseline, then
+authenticates its completed checkpoint before the first witness expires. The
+serialized deploy job rereads the evidence before creating .146’s own intent.
+See the [General145 cancellation procedure](runbooks/693-cancelled-upload.md).
+
 ## Software history
 
 The pinned local git-cliff generates the bundled software history from the request's explicit

@@ -5,13 +5,14 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from election_guide.github_cli import download_gh
 from election_guide.hosting.promotion import download_actions_artifact
-from election_guide.release import cancellation_approval as approval
 from election_guide.release import cancelled_upload as incident
 from election_guide.release import workflow
 from election_guide.release.automation_models import ArtifactRef, Producer, PublicationResult
@@ -20,8 +21,39 @@ from election_guide.release.preupload import sha
 from election_guide.release.publication import verify_published_release_source
 from election_guide.serialization import canonical_json_bytes
 
+ROOT = f"repos/{incident.REPOSITORY}"
+PR = 797
+OWNER = 52272
+REQUEST_PATH = "config/hosting/cancellation-693.json"
+REQUEST_BLOB = "d051bd2dc2c25a86e02c30d3611e16777e0b6a86"
+SITE_DIGEST = "aac34e544f9f79190693129237eef9f505f7cbb023cd87ec30bffcbdd7a31638"
 SUCCESSOR = "2026-general.146"
-FILES = ("upload.zip", "promotion.zip", "canonical.zip", "github.json", "decision.json")
+FILES = ("upload.zip", "promotion.zip", "canonical.zip", "github.json", "request.json")
+
+
+def reviewed_request(source: str) -> dict[str, Any]:
+    """Read the exact request from the commit accepted by the ordinary release gate."""
+    workflow.capture_source(Path.cwd(), source)
+    if (
+        workflow.git(Path.cwd(), "rev-parse", f"{source}:{REQUEST_PATH}") != REQUEST_BLOB
+        or sha(Path("config/hosting/site.yaml").read_bytes()) != SITE_DIGEST
+    ):
+        raise ValueError("different #693 incident request or successor declaration")
+    return json.loads(workflow.git(Path.cwd(), "cat-file", "blob", REQUEST_BLOB))
+
+
+def checked_baseline(request: dict[str, Any]) -> dict[str, Any]:
+    """Consume this job's ordinary live Updates check, bound to its verified staging."""
+    report = json.loads(Path("dist/updates-check.json").read_bytes())
+    incident.require_fields(
+        report,
+        result="pass",
+        baseline=request["production_baseline"],
+        candidate_manifest_sha256=sha(
+            Path("dist/cloudflare-site/deployment-manifest.json").read_bytes()
+        ),
+    )
+    return report["baseline"]
 
 
 def protected_push() -> Producer:
@@ -36,10 +68,10 @@ def protected_push() -> Producer:
         or workflow.git(Path.cwd(), "show", "-s", "--format=%P", source) != incident.SOURCE
     ):
         raise ValueError("expected only the first #797 squash push to protected main")
-    main = workflow.read_object(f"{approval.ROOT}/branches/main")
+    main = workflow.read_object(f"{ROOT}/branches/main")
     incident.require_fields(main, protected=True)
     incident.require_fields(main["commit"], sha=source)
-    run = workflow.read_object(f"{approval.ROOT}/actions/runs/{producer.run_id}")
+    run = workflow.read_object(f"{ROOT}/actions/runs/{producer.run_id}")
     incident.require_fields(
         run,
         id=producer.run_id,
@@ -56,21 +88,21 @@ def protected_push() -> Producer:
 
 
 def reviewed_subject(producer: Producer) -> tuple[str, str, str]:
-    pr = workflow.read_object(f"{approval.ROOT}/pulls/{approval.PR}")
-    incident.require_fields(
-        pr, number=approval.PR, merged=True, merge_commit_sha=producer.source_sha
-    )
+    pr = workflow.read_object(f"{ROOT}/pulls/{PR}")
+    incident.require_fields(pr, number=PR, merged=True, merge_commit_sha=producer.source_sha)
     incident.require_fields(pr["base"], ref="main", sha=incident.SOURCE)
     for key in ("base", "head"):
         incident.require_fields(
             pr[key]["repo"], id=incident.REPOSITORY_ID, full_name=incident.REPOSITORY
         )
-    incident.require_fields(pr["user"], id=approval.OWNER)
+    incident.require_fields(pr["user"], id=OWNER)
+    incident.require_fields(pr["merged_by"], id=OWNER, type="User")
     head = pr["head"]["sha"]
-    tree = approval.local_subject(producer.source_sha)
+    tree = workflow.git(Path.cwd(), "rev-parse", f"{producer.source_sha}^{{tree}}")
     # The PR ref need no longer exist after squash. Compare the immutable Git trees.
-    approval.review_text(head, tree)
-    commit = workflow.read_object(f"{approval.ROOT}/git/commits/{head}")
+    if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ValueError("invalid #797 reviewed head")
+    commit = workflow.read_object(f"{ROOT}/git/commits/{head}")
     incident.require_fields(commit, sha=head)
     incident.require_fields(commit["tree"], sha=tree)
     if workflow.git(Path.cwd(), "diff", "--name-only", incident.SOURCE, "HEAD", "--", "data"):
@@ -79,7 +111,7 @@ def reviewed_subject(producer: Producer) -> tuple[str, str, str]:
 
 
 def download(endpoint: str, path: Path, *, size: int, digest: str, asset: bool = False) -> None:
-    args = ["gh", "api", f"{approval.ROOT}/{endpoint}"]
+    args = ["gh", "api", f"{ROOT}/{endpoint}"]
     if asset:
         args.extend(["-H", "Accept: application/octet-stream"])
     download_gh(args, path, "could not retrieve #693 source witness")
@@ -88,9 +120,12 @@ def download(endpoint: str, path: Path, *, size: int, digest: str, asset: bool =
 
 
 def capture(directory: Path) -> None:
+    if os.environ.get("GITHUB_JOB") != "publication":
+        raise ValueError("the protected publication job must capture the checkpoint")
     producer = protected_push()
     head, tree, merged = reviewed_subject(producer)
-    decision = approval.authenticate(head, tree, datetime.fromisoformat(merged))
+    request = reviewed_request(producer.source_sha)
+    baseline = checked_baseline(request)
     published = incident.original_publication()
     directory.mkdir(parents=True, exist_ok=False)
     for name, ref in (
@@ -105,12 +140,10 @@ def capture(directory: Path) -> None:
         )
     observed = incident.inspect_cancellation(directory / "upload.zip", directory / "promotion.zip")
     archive = published.published
-    verify_published_release_source(approval.ROOT, incident.RELEASE_VERSION, incident.SOURCE)
-    release = workflow.read_object(f"{approval.ROOT}/releases/tags/{incident.RELEASE_VERSION}")
+    verify_published_release_source(ROOT, incident.RELEASE_VERSION, incident.SOURCE)
+    release = workflow.read_object(f"{ROOT}/releases/tags/{incident.RELEASE_VERSION}")
     incident.require_fields(release, id=archive.release_id, draft=False, prerelease=False)
-    assets = workflow.read_rows(
-        f"{approval.ROOT}/releases/{archive.release_id}/assets?per_page=100"
-    )
+    assets = workflow.read_rows(f"{ROOT}/releases/{archive.release_id}/assets?per_page=100")
     if len(assets) != 1:
         raise ValueError("ambiguous original release asset")
     incident.require_fields(
@@ -128,8 +161,10 @@ def capture(directory: Path) -> None:
         digest=archive.archive.sha256,
         asset=True,
     )
-    (directory / "github.json").write_bytes(canonical_json_bytes({**observed, "asset": assets[0]}))
-    (directory / "decision.json").write_bytes(canonical_json_bytes(decision))
+    (directory / "github.json").write_bytes(
+        canonical_json_bytes({**observed, "asset": assets[0], "public_baseline": baseline})
+    )
+    (directory / "request.json").write_bytes(canonical_json_bytes(request))
     manifest = {
         "producer": producer.model_dump(mode="json"),
         "head": head,
@@ -149,7 +184,7 @@ def checkpoint(producer: Producer) -> ArtifactRef:
         name=name,
         retry_visibility=True,
     )
-    meta = workflow.read_object(f"{approval.ROOT}/actions/artifacts/{ref.id}")
+    meta = workflow.read_object(f"{ROOT}/actions/artifacts/{ref.id}")
     incident.require_fields(
         meta,
         id=ref.id,
@@ -173,14 +208,15 @@ SEAL_STEP = "Authenticate completed checkpoint before publication"
 def seal() -> None:
     if os.environ.get("GITHUB_JOB") != "publication":
         raise ValueError("the protected publication job must seal the checkpoint")
-    checkpoint_reports(protected_push())
+    producer = protected_push()
+    checkpoint_reports(producer, subject=reviewed_subject(producer))
     if datetime.now(UTC) >= datetime.fromisoformat(incident.PROMOTION_EXPIRY):
         raise ValueError("protected checkpoint readback missed the first source witness deadline")
 
 
 def verify_recorder(producer: Producer) -> None:
     jobs = workflow.read_rows(
-        f"{approval.ROOT}/actions/runs/{producer.run_id}/attempts/1/jobs?per_page=100", "jobs"
+        f"{ROOT}/actions/runs/{producer.run_id}/attempts/1/jobs?per_page=100", "jobs"
     )
     records = [job for job in jobs if job.get("name") == "Publication build"]
     if len(records) != 1:
@@ -211,7 +247,7 @@ def admit_successor(publication: PublicationResult) -> None:
     if (
         candidate.producer != producer
         or candidate.declaration.release_version != SUCCESSOR
-        or candidate.site_manifest_sha256 != approval.SITE_DIGEST
+        or candidate.site_manifest_sha256 != SITE_DIGEST
         or candidate.recovered_from is not None
     ):
         raise ValueError("different or replayed #693 successor")
@@ -222,6 +258,9 @@ def admit_successor(publication: PublicationResult) -> None:
         or request.previous_release_sha != incident.SOURCE
     ):
         raise ValueError("different #693 publication request")
+    if os.environ.get("GITHUB_JOB") != "deploy":
+        raise ValueError("expected serialized production deployment")
+    checked_baseline(reviewed_request(producer.source_sha))
     verify_recorder(producer)
     reports = checkpoint_reports(producer)
     records = read_preupload_evidence(publication)
@@ -253,9 +292,12 @@ def admit_successor(publication: PublicationResult) -> None:
     incident.require_original_attempt()
 
 
-def checkpoint_reports(producer: Producer) -> dict[str, bytes]:
+def checkpoint_reports(
+    producer: Producer, *, subject: tuple[str, str, str] | None = None
+) -> dict[str, bytes]:
     """Read back all immutable members. Retain a compact witness on the successor publication."""
-    tree = approval.local_subject(producer.source_sha)
+    request = reviewed_request(producer.source_sha)
+    tree = workflow.git(Path.cwd(), "rev-parse", f"{producer.source_sha}^{{tree}}")
     # Only the ID and digest output of this run's protected publication job reach deploy.
     ref = checkpoint(producer)
     with tempfile.TemporaryDirectory() as temporary:
@@ -270,14 +312,18 @@ def checkpoint_reports(producer: Producer) -> dict[str, bytes]:
             tree=tree,
             files={name: sha((directory / name).read_bytes()) for name in FILES},
         )
-        decision = approval.authenticate(
-            manifest["head"], tree, datetime.fromisoformat(manifest["merged_at"])
-        )
-        if (directory / "decision.json").read_bytes() != canonical_json_bytes(decision):
-            raise ValueError("the protected #693 decision changed")
+        if subject is not None:
+            head, tree, merged = subject
+            incident.require_fields(manifest, head=head, tree=tree, merged_at=merged)
+        if (directory / "request.json").read_bytes() != canonical_json_bytes(request):
+            raise ValueError("the protected checkpoint contains a different #693 request")
         original = incident.original_publication()
         observed = json.loads((directory / "github.json").read_bytes())
-        incident.require_fields(observed, publication=original.model_dump(mode="json"))
+        incident.require_fields(
+            observed,
+            publication=original.model_dump(mode="json"),
+            public_baseline=request["production_baseline"],
+        )
         for name, expected in (
             ("upload.zip", incident.UPLOAD_ARTIFACT.digest),
             ("promotion.zip", original.promotion_artifact.digest),
@@ -294,7 +340,7 @@ def checkpoint_reports(producer: Producer) -> dict[str, bytes]:
                     "kind": "original-job-skipped-uploader",
                     "checkpoint": ref.model_dump(mode="json"),
                     "manifest": manifest,
-                    "decision": decision,
+                    "request": request,
                     "source_witness": observed,
                     "upload_wrapper": base64.b64encode(
                         (directory / "upload.zip").read_bytes()

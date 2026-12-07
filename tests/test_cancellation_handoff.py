@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -13,7 +12,6 @@ from unittest.mock import Mock
 import pytest
 import yaml
 
-from election_guide.release import cancellation_approval as approval
 from election_guide.release import cancellation_handoff as handoff
 from election_guide.release import cancelled_upload as incident
 from election_guide.release import workflow
@@ -35,102 +33,113 @@ TREE = "b" * 40
 DATE = "2026-12-07T00:00:00Z"
 
 
-@pytest.fixture(scope="module")
-def signatures(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, dict[str, str]]:
-    """Exercise real OpenSSH verification with a new disposable, synthetic signing identity."""
-    directory = tmp_path_factory.mktemp("fixture-key")
-    key = directory / "key"
-    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
-    signed: dict[str, str] = {}
-    for purpose in (approval.CAPTURE, approval.ACTIVATE):
-        data = directory / purpose
-        data.write_bytes(approval.signing_bytes(HEAD, TREE, DATE, "c" * 64, purpose))
-        subprocess.run(
-            ["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", purpose, str(data)],
-            capture_output=True,
-            check=True,
-        )
-        signed[purpose] = data.with_suffix(".sig").read_text()
-    return " ".join(key.with_suffix(".pub").read_text().split()[:2]), signed
+@pytest.mark.parametrize(
+    "damage", ["valid", "other-commit", "edited-marker", "missing", "other-site"]
+)
+def test_request_at_exact_source(
+    damage: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    marker = Path(handoff.REQUEST_PATH)
+    site = Path("config/hosting/site.yaml")
+    (tmp_path / marker.parent).mkdir(parents=True)
+    (tmp_path / marker).write_bytes(marker.read_bytes())
+    # Future declarations can change without rewriting this historical fixture.
+    site_digest = handoff.SITE_DIGEST
+    (tmp_path / site).write_bytes(b"synthetic .146 declaration")
+    monkeypatch.setattr(handoff, "SITE_DIGEST", incident.sha((tmp_path / site).read_bytes()))
+    monkeypatch.chdir(tmp_path)
+    if damage == "edited-marker":
+        marker.write_text(marker.read_text().replace("2026-general.146", "2026-general.147"))
+    elif damage == "missing":
+        marker.unlink()
+    elif damage == "other-site":
+        site.write_text("release: different")
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", "add", "."], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "request",
+        ],
+        check=True,
+    )
+    source = HEAD if damage == "other-commit" else workflow.git(tmp_path, "rev-parse", "HEAD")
+    if damage != "valid":
+        with pytest.raises(ValueError):
+            handoff.reviewed_request(source)
+        return
+    request = handoff.reviewed_request(source)
+    assert request["original"] == {
+        "release": incident.RELEASE_VERSION,
+        "source": incident.SOURCE,
+        "workflow_run": incident.ORIGINAL.run_id,
+        "attempt": incident.ORIGINAL.run_attempt,
+        "job": incident.JOB_ID,
+        "managed_deployment": incident.DEPLOYMENT_ID,
+        "actions_deployment": incident.ACTIONS_DEPLOYMENT_ID,
+        "upload_artifact": incident.UPLOAD_ARTIFACT.id,
+        "promotion_artifact": 16000325983,
+    }
+    assert request["successor"] == {
+        "release": handoff.SUCCESSOR,
+        "declaration_sha256": site_digest,
+    }
+    assert request["first_witness_expiry"] == incident.PROMOTION_EXPIRY
+    assert (request["repository"], request["issue"], request["pull_request"]) == (
+        incident.REPOSITORY,
+        incident.ISSUE_NUMBER,
+        handoff.PR,
+    )
 
 
 @pytest.mark.parametrize(
     "damage",
     [
         "valid",
-        "other-head",
-        "other-tree",
-        "unsigned",
-        "swap",
-        "missing-scope",
-        "future-review",
-        "other-owner",
-        "withdrawn",
-        "edited",
-        "changed-record",
-        "late",
-        "revoked-key",
-        "other-key",
-        "duplicate",
+        "result",
+        "deployment_id",
+        "git_commit",
+        "repository",
+        "production_origin",
+        "manifest_sha256",
+        "snapshot_sha256",
+        "candidate",
+        "missing",
     ],
 )
-def test_human_decisions(
-    signatures: tuple[str, dict[str, str]], damage: str, monkeypatch: pytest.MonkeyPatch
+def test_public_production_witness(
+    damage: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    key, sig = signatures
-    monkeypatch.setattr(approval, "PUBLIC_KEY", key)
-    decision: dict[str, Any] = dict(
-        reviewed_at=DATE,
-        review_sha256="c" * 64,
-        capture_signature=sig[approval.CAPTURE],
-        successor_signature=sig[approval.ACTIVATE],
-    )
-    owner: dict[str, Any] = dict(
-        id=72,
-        user={"id": approval.OWNER, "type": "User", "login": "shaug"},
-        created_at=DATE,
-        updated_at=DATE,
-    )
-    comments = [owner]
-    keys: list[dict[str, Any]] = [{"id": approval.KEY_ID, "key": key}]
-    if damage == "unsigned":
-        decision["capture_signature"] = "chat observation"
-    elif damage == "swap":
-        decision["successor_signature"] = sig[approval.CAPTURE]
-    elif damage == "missing-scope":
-        del decision["review_sha256"]
-    elif damage == "future-review":
-        decision["reviewed_at"] = "2026-12-08T00:00:00Z"
-    elif damage == "other-owner":
-        owner["user"]["id"] += 1
-    elif damage == "withdrawn":
-        comments.remove(owner)
-    elif damage == "edited":
-        owner["updated_at"] = "2026-12-08T00:00:00Z"
-    elif damage == "changed-record":
-        decision["review_sha256"] = "d" * 64
-    elif damage == "late":
-        owner["created_at"] = owner["updated_at"] = incident.PROMOTION_EXPIRY
-    elif damage == "revoked-key":
-        keys.clear()
-    elif damage == "other-key":
-        keys[0]["key"] = "unknown"
-    elif damage == "duplicate":
-        comments.append(owner)
-    owner["body"] = approval.MANDATE + "\n" + json.dumps(decision)
-
-    def get_rows(url: str) -> list[dict[str, Any]]:
-        return keys if url.startswith("users/") else comments
-
-    monkeypatch.setattr(workflow, "read_rows", get_rows)
-    head = "c" * 40 if damage == "other-head" else HEAD
-    tree = HEAD if damage == "other-tree" else TREE
-    cutoff = datetime(2026, 12, 10, tzinfo=UTC)
+    request = json.loads(Path(handoff.REQUEST_PATH).read_bytes())
+    monkeypatch.chdir(tmp_path)
+    stage = Path("dist/cloudflare-site/deployment-manifest.json")
+    stage.parent.mkdir(parents=True)
+    stage.write_bytes(b"staged manifest")
+    baseline = request["production_baseline"].copy()
+    report = {
+        "result": "fail" if damage == "result" else "pass",
+        "baseline": baseline,
+        "candidate_manifest_sha256": incident.sha(stage.read_bytes()),
+    }
+    if damage in baseline:
+        baseline[damage] = "different"
+    if damage != "missing":
+        Path("dist/updates-check.json").write_bytes(canonical_json_bytes(report))
+    if damage == "candidate":
+        stage.write_bytes(b"different manifest")
     if damage == "valid":
-        assert approval.authenticate(head, tree, cutoff)["comment_id"] == 72
+        assert handoff.checked_baseline(request) == request["production_baseline"]
     else:
-        with pytest.raises(ValueError):
-            approval.authenticate(head, tree, cutoff)
+        with pytest.raises((ValueError, FileNotFoundError)):
+            handoff.checked_baseline(request)
 
 
 @pytest.mark.parametrize(
@@ -141,7 +150,7 @@ def test_human_decisions(
         "tampered",
         "different-producer",
         "different-tree",
-        "changed-decision",
+        "changed-request",
         "forged-receipt",
         "late-upload",
         "partial",
@@ -183,7 +192,7 @@ def test_protected_handoff(
     for field in ("release_artifact", "site_artifact"):
         candidate[field]["producer"] = candidate["producer"]
         candidate[field]["name"] = f"{field.split('_')[0]}-{producer.run_id}-1"
-    candidate["site_manifest_sha256"] = approval.SITE_DIGEST
+    candidate["site_manifest_sha256"] = handoff.SITE_DIGEST
     candidate["declaration"]["release_version"] = handoff.SUCCESSOR
     request = candidate["declaration"]["publication_request"]
     request.update(issue_number=incident.ISSUE_NUMBER, previous_release_sha=incident.SOURCE)
@@ -225,8 +234,13 @@ def test_protected_handoff(
     monkeypatch.setattr(handoff, "protected_push", lambda: producer)
     monkeypatch.setattr(handoff, "verify_recorder", Mock())
     monkeypatch.setattr(handoff, "reviewed_subject", Mock(return_value=(HEAD, TREE, DATE)))
-    monkeypatch.setattr(approval, "local_subject", Mock(return_value=TREE))
-    monkeypatch.setattr(approval, "authenticate", Mock(return_value={"review": 71}))
+    marker = {"production_baseline": {"deployment_id": 71}}
+    monkeypatch.setattr(handoff, "reviewed_request", Mock(return_value=marker))
+    monkeypatch.setattr(
+        handoff, "checked_baseline", Mock(return_value=marker["production_baseline"])
+    )
+    monkeypatch.setattr(workflow, "git", Mock(return_value=TREE))
+    monkeypatch.setenv("GITHUB_JOB", "publication")
     monkeypatch.setattr(handoff, "verify_published_release_source", Mock(return_value=None))
 
     def fetch(_: str, path: Path, **kwargs: Any) -> None:
@@ -254,6 +268,7 @@ def test_protected_handoff(
     monkeypatch.setattr(workflow, "read_rows", get_rows)
     packet = tmp_path / "checkpoint"
     handoff.capture(packet)
+    monkeypatch.setenv("GITHUB_JOB", "deploy")
     ref: ArtifactRef = original.promotion_artifact.model_copy(update={"producer": producer})
     monkeypatch.setattr(handoff, "checkpoint", Mock(return_value=ref))
 
@@ -285,8 +300,10 @@ def test_protected_handoff(
         else:
             manifest["producer"]["run_id"] += 1
         (packet / "manifest.json").write_bytes(canonical_json_bytes(manifest))
-    elif damage == "changed-decision":
-        monkeypatch.setattr(approval, "authenticate", Mock(return_value={}))
+    elif damage == "changed-request":
+        monkeypatch.setattr(
+            handoff, "reviewed_request", Mock(return_value={**marker, "another": 1})
+        )
     elif damage == "forged-receipt":
         reports["cancellation-693.json"] = b"{}"
     elif damage in ("late-upload", "partial"):
@@ -329,7 +346,18 @@ def test_protected_handoff(
 
 
 def test_checkpoint_output_is_only_from_the_protected_recorder() -> None:
-    jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+    ci = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())
+    jobs = ci["jobs"]
+    assert "permissions" not in jobs["publication"]
+    assert ci["permissions"] == dict.fromkeys(
+        ("contents", "actions", "deployments", "pull-requests", "issues"), "read"
+    )
+    assert "pull-requests" not in jobs["deploy"]["permissions"]
+    assert "deployments" not in jobs["publication-evidence"]["permissions"]
+    deploy_names = [s.get("name") for s in jobs["deploy"]["steps"]]
+    assert deploy_names.index("Recheck published Updates against production") < deploy_names.index(
+        "Create owned production deployment"
+    )
     assert (
         jobs["deploy"]["timeout-minutes"]
         == "${{ needs.publish.outputs.checkpoint_id != '' && 20 || 10 }}"
@@ -337,7 +365,10 @@ def test_checkpoint_output_is_only_from_the_protected_recorder() -> None:
     steps = jobs["publication"]["steps"]
     names = [s["name"] for s in steps if "name" in s]
     assert names.index("Preserve candidate-review") < names.index(
-        "Verify scoped human decisions on the reviewed candidate"
+        "Check exact cancellation request on the reviewed candidate"
+    )
+    assert names.index("Preserve publication Updates check") < names.index(
+        "Capture original cancellation witnesses before publication"
     )
     assert names.index("Authenticate completed checkpoint before publication") < names.index(
         "Preserve release"
@@ -414,6 +445,8 @@ def test_immutable_seal_deadline(damage: str, monkeypatch: pytest.MonkeyPatch) -
         "wrong-parent",
         "other-pr",
         "other-merged-source",
+        "other-merger",
+        "invalid-head",
         "unmerged",
         "other-tree",
     ],
@@ -444,8 +477,9 @@ def test_native_recorder_and_squash_identity(damage: str, monkeypatch: pytest.Mo
         merged=damage != "unmerged",
         merge_commit_sha=TREE if damage == "other-merged-source" else source,
         base={"sha": incident.SOURCE, "ref": "main", "repo": repo},
-        head={"sha": HEAD, "repo": repo},
-        user={"id": approval.OWNER},
+        head={"sha": "other" if damage == "invalid-head" else HEAD, "repo": repo},
+        merged_by={"id": 9 if damage == "other-merger" else handoff.OWNER, "type": "User"},
+        user={"id": handoff.OWNER},
         merged_at=DATE,
     )
     commits = {"sha": HEAD, "tree": {"sha": HEAD if damage == "other-tree" else TREE}}
@@ -457,11 +491,13 @@ def test_native_recorder_and_squash_identity(damage: str, monkeypatch: pytest.Mo
     }
 
     def read(path: str) -> dict[str, Any]:
-        return endpoints[path.removeprefix(approval.ROOT)]
+        return endpoints[path.removeprefix(handoff.ROOT)]
 
     def git(_: Path, *args: str) -> str:
         if args == ("rev-parse", "HEAD"):
             return source
+        if args == ("rev-parse", f"{source}^{{tree}}"):
+            return TREE
         if args[0] == "show":
             return HEAD if damage == "wrong-parent" else incident.SOURCE
         assert args[0] == "diff"
@@ -471,7 +507,6 @@ def test_native_recorder_and_squash_identity(damage: str, monkeypatch: pytest.Mo
     monkeypatch.setattr(workflow, "git", git)
     monkeypatch.setattr(incident, "check_inspector_context", Mock())
     monkeypatch.setattr(handoff, "current_producer", Mock(return_value=producer))
-    monkeypatch.setattr(approval, "local_subject", Mock(return_value=TREE))
     monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch" if damage == "dispatch" else "push")
     if damage == "valid":
         assert handoff.reviewed_subject(handoff.protected_push()) == (HEAD, TREE, DATE)
@@ -521,7 +556,10 @@ def test_seal_finishing_after_deadline_blocks_publication(monkeypatch: pytest.Mo
     monkeypatch.setenv("GITHUB_JOB", "publication")
     monkeypatch.setattr(handoff, "protected_push", Mock(return_value=incident.ORIGINAL))
 
-    def complete_readback(_: Any) -> dict[str, bytes]:
+    monkeypatch.setattr(handoff, "reviewed_subject", Mock(return_value=(HEAD, TREE, DATE)))
+
+    def complete_readback(_: Any, *, subject: tuple[str, str, str]) -> dict[str, bytes]:
+        assert subject == (HEAD, TREE, DATE)
         monkeypatch.setattr(incident, "PROMOTION_EXPIRY", "2000-01-01T00:00:00Z")
         return {}
 

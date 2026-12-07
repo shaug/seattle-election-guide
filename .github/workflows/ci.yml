@@ -282,7 +282,7 @@ jobs:
         if-no-files-found: error
         retention-days: 7
       if: always()
-    - name: Verify scoped human decisions on the reviewed candidate
+    - name: Check exact cancellation request on the reviewed candidate
       if: github.event_name == 'pull_request' && steps.request.outputs.requests_release == 'true'
       run: uv run election-guide release automation cancellation-checkpoint --phase review --output-dir dist/cancellation
     - name: Capture original cancellation witnesses before publication
