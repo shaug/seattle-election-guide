@@ -595,6 +595,46 @@ authenticates its completed checkpoint before the first witness expires. The
 serialized deploy job rereads the evidence before creating .146’s own intent.
 See the [General145 cancellation procedure](runbooks/693-cancelled-upload.md).
 
+A later protected merge can authorize a durable disposition for the original .145
+intent through `config/hosting/preupload-cancellation.json`. The request binds the
+original producer and intent, the protected .146 witness, the verified .146
+receipt, deployment, and complete observed status pair. The verified success
+(24138112312) and preceding in-progress status (24138073897) are pinned together.
+Only subsequent workflow-owned inactive statuses with newer IDs may follow. The
+request’s introducing main commit identifies the authorized recorder. Preserve this request in later releases.
+
+On that merge's main push, the read-only publication build checks the owner merge,
+protected tip, original execution and deployment histories. It authenticates the
+live .146 checkpoint against the durable witness and checks the independent .146
+upload and both strict probes. The .146 checkpoint expires December 14, 2026 at
+08:32:03 UTC. If first authentication loses this witness, hold delivery for a
+separately reviewed evidence decision.
+
+The publication-evidence job verifies the original successful authentication step
+before appending a sealed v1 failed operation to #693. Its issuer identifies the
+correcting workflow and its subject remains the original .145 publication. An
+interrupted append can resume the same authenticated issuer's exact prefix.
+With zero durable parts, a failed-jobs-only retry lacking its own successful
+publication authentication stops. A full attempt can authenticate again only
+while the introducing merge remains the protected tip and the live checkpoint
+is available. Missing either condition holds delivery for separate review.
+A complete seal can be reused after artifact expiry. Each subsequent serialized
+admission checks the issuer, durable evidence, original attempt, both original
+rows and status histories, and the accepted successor. The other managed intents,
+same-source guard and ordinary release selection still apply. Loss of required
+custody or conflicting evidence holds delivery. For both sources, every scoped
+comment in each completed representation must belong to its envelope or be
+reachable by ID from its seal.
+
+The serialized deploy job has a finite 20-minute cap. During .145 the previous
+ten-minute cap expired 2m57s after intent creation began at 7m03s. Deployment
+of .146 took 11m18s,
+including 3m11s creating its intent. The .147 job reached that step at 8m16s
+with 1m44s left and stopped seven seconds later at the second of 130 managed rows. This cap
+allows more time for ordinary admission. Follow up by measuring the full linear
+scan and repeated issue reads as history grows. Hosted runtime remains unmeasured
+for the corrective release.
+
 ## Software history
 
 The pinned local git-cliff generates the bundled software history from the request's explicit

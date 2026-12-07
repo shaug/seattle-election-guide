@@ -358,10 +358,7 @@ def test_checkpoint_output_is_only_from_the_protected_recorder() -> None:
     assert deploy_names.index("Recheck published Updates against production") < deploy_names.index(
         "Create owned production deployment"
     )
-    assert (
-        jobs["deploy"]["timeout-minutes"]
-        == "${{ needs.publish.outputs.checkpoint_id != '' && 20 || 10 }}"
-    )
+    assert jobs["deploy"]["timeout-minutes"] == 20
     steps = jobs["publication"]["steps"]
     names = [s["name"] for s in steps if "name" in s]
     assert names.index("Preserve candidate-review") < names.index(

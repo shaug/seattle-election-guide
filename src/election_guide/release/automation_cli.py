@@ -947,6 +947,19 @@ def cancellation_checkpoint_command(
         _failed(ValueError(str(error)))
 
 
+@app.command("cancellation-disposition")
+def cancellation_disposition_command(phase: Annotated[str, typer.Option()]) -> None:
+    """Authenticate or retain historical non-upload evidence in its owning CI job."""
+    from election_guide.release.cancellation_disposition import reconcile
+
+    try:
+        if phase not in ("inspect", "authenticate", "record"):
+            raise ValueError("invalid cancellation disposition phase")
+        reconcile(phase)
+    except (KeyError, OSError, ValueError) as error:
+        _failed(ValueError(str(error)))
+
+
 @app.command("record-preupload-disposition")
 def record_preupload_disposition_command(
     request: Annotated[Path, typer.Option()], output: Annotated[Path, typer.Option()]

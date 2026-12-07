@@ -342,7 +342,12 @@ def _validate_receipt(receipt: OperationReceipt, reports: dict[str, bytes]) -> N
 
 
 def _index_parts(
-    data: bytes, marker: PartMarker, comments: Comments, depth: int = 0
+    data: bytes,
+    marker: PartMarker,
+    comments: Comments,
+    depth: int = 0,
+    *,
+    referenced: set[int] | None = None,
 ) -> tuple[PartRef, ...]:
     if depth > 10:
         raise ValueError("evidence index nesting exceeds framing bound")
@@ -358,8 +363,12 @@ def _index_parts(
         for ref in refs
     ):
         raise ValueError("conflicting evidence index identities")
+    if referenced is not None:
+        referenced.update(ref.id for ref in refs)
     if all(ref.marker.kind == "index" for ref in refs):
-        return _index_parts(_assemble(refs, comments), marker, comments, depth + 1)
+        return _index_parts(
+            _assemble(refs, comments), marker, comments, depth + 1, referenced=referenced
+        )
     if depth == 0 or any(ref.marker.kind != "report" for ref in refs):
         raise ValueError("conflicting evidence index kinds")
     return refs
@@ -516,8 +525,46 @@ def read_evidence_reports(receipt: OperationReceipt, *, issue_number: int) -> di
     raise ValueError("complete evidence receipt is unavailable")
 
 
+def unsealed_source_parts(comments: Comments, source_sha: str) -> Comments:
+    """Account for every physical comment of each validated, source-scoped representation."""
+    scoped = {m.group for m, _ in comments.values() if m.producer.source_sha == source_sha}
+    groups: dict[tuple[bool, str], Comments] = {}
+    for identifier, (marker, payload) in comments.items():
+        if marker.group in scoped:
+            if marker.producer.source_sha != source_sha:
+                raise ValueError("conflicting source in scoped evidence representation")
+            groups.setdefault((isinstance(marker, PartMarker), marker.group), {})[identifier] = (
+                marker,
+                payload,
+            )
+    pending: Comments = {}
+    for parts in groups.values():
+        seals = [
+            (i, m, b) for i, (m, b) in parts.items() if m.kind in {"seal", "v2-envelope", "v2-seal"}
+        ]
+        if not seals:
+            pending.update(parts)
+            continue
+        if len(seals) != 1:
+            raise ValueError("ambiguous scoped evidence representation")
+        seal_id, seal, data = seals[0]
+        referenced = {seal_id}
+        if isinstance(seal, PartMarker):
+            _index_parts(data, seal, parts, referenced=referenced)
+        elif seal.kind == "v2-seal":
+            # The ordinary reader already validated these IDs, part hashes and order.
+            referenced.update(
+                ref.id for ref in evidence_v2.EnvelopeSeal.model_validate_json(data).parts
+            )
+        if referenced != parts.keys():
+            raise ValueError("scoped evidence contains unreferenced parts")
+    return pending
+
+
 def _preupload_records(
     publication: PublicationResult,
+    *,
+    exact: bool = False,
 ) -> tuple[
     tuple[tuple[OperationReceipt, dict[str, bytes]], ...],
     Comments,
@@ -530,15 +577,17 @@ def _preupload_records(
         for receipt, reports in _completed(comments, issue)
         if receipt.producer.source_sha == candidate.source_sha
     )
+    for receipt, _ in completed:
+        verify_canonical_publication(receipt.publication, publication.published)
+        if receipt.upload is not None or receipt.state == "verified":
+            raise ValueError("upload evidence contradicts a pre-upload disposition")
+    if exact:
+        return completed, unsealed_source_parts(comments, candidate.source_sha)
     complete_formats = {
         (isinstance(marker, PartMarker), marker.group)
         for marker, _ in comments.values()
         if marker.kind in {"seal", "v2-envelope", "v2-seal"}
     }
-    for receipt, _ in completed:
-        verify_canonical_publication(receipt.publication, publication.published)
-        if receipt.upload is not None or receipt.state == "verified":
-            raise ValueError("upload evidence contradicts a pre-upload disposition")
     pending = {
         comment_id: (marker, content)
         for comment_id, (marker, content) in comments.items()
@@ -550,16 +599,18 @@ def _preupload_records(
 
 def read_preupload_evidence(
     publication: PublicationResult,
+    *,
+    exact: bool = False,
 ) -> tuple[tuple[OperationReceipt, dict[str, bytes]], ...]:
     """Admission requires complete evidence with no complete or partial upload claim."""
-    completed, pending = _preupload_records(publication)
+    completed, pending = _preupload_records(publication, exact=exact)
     if pending:
         raise ValueError("incomplete evidence prevents a pre-upload disposition")
     return completed
 
 
 def read_pending_preupload_evidence(
-    publication: PublicationResult, *, error: str
+    publication: PublicationResult, *, error: str, exact: bool = False
 ) -> tuple[OperationReceipt, dict[str, bytes]] | None:
     """Recover one pending failed disposition for recording only, never admission.
 
@@ -567,13 +618,15 @@ def read_pending_preupload_evidence(
     The caller authenticates the recovered proof before the resumable writer
     checks every existing report part against the complete expected reports.
     """
-    completed, pending = _preupload_records(publication)
+    completed, pending = _preupload_records(publication, exact=exact)
     if not pending:
         return None
     if len({marker.group for marker, _ in pending.values()}) != 1 or any(
         receipt.error == error for receipt, _ in completed
     ):
         raise ValueError("duplicate or ambiguous pending pre-upload disposition")
+    if exact and any(not isinstance(marker, PartMarker) for marker, _ in pending.values()):
+        raise ValueError("pending disposition requires legacy report custody")
     first = next(iter(pending.values()))[0]
     receipt = OperationReceipt(
         phase="deployment",
@@ -679,6 +732,7 @@ def retain_v1_evidence(
     issue_number: int,
     reports: dict[str, bytes],
     max_new_comments: int | None = None,
+    require_exact_prefix: bool = False,
 ) -> tuple[int, ...]:
     """Append missing parts and seal last. Never edit a comment, including human text."""
     if max_new_comments is not None and (type(max_new_comments) is not int or max_new_comments < 0):
@@ -699,15 +753,19 @@ def retain_v1_evidence(
             raise ValueError("evidence reports require canonical UTF-8 JSON")
         for marker, chunk in _parts(receipt, name, data, "report"):
             expected_parts[marker.report, marker.part] = marker, chunk
+    group = _sha(_bytes(receipt))
     for existing, content in comments.values():
         if (
-            existing.group == _sha(_bytes(receipt))
+            existing.group == group
             and existing.kind == "report"
             and expected_parts.get((existing.report, existing.part)) != (existing, content)
         ):
             raise ValueError("conflicting existing evidence part")
     refs: list[PartRef] = []
     all_ids: list[int] = []
+    # For an interrupted disposition, exhaust its existing sequential prefix
+    # before writing anything. This includes index parts as well as reports.
+    remaining = {i for i, (m, _) in comments.items() if require_exact_prefix and m.group == group}
     posted = 0
 
     def retain(
@@ -729,12 +787,15 @@ def retain_v1_evidence(
                     comment_id = existing_id
                     break
             if comment_id is None:
+                if remaining:
+                    raise ValueError("pending disposition differs from its exact recording prefix")
                 if max_new_comments is not None and posted >= max_new_comments:
                     raise ValueError(
                         "compatibility comment budget exhausted; preparation incomplete"
                     )
                 posted += 1
                 comment_id = _post_evidence(receipt, issue_number, marker, chunk, comments)
+            remaining.discard(comment_id)
             all_ids.append(comment_id)
             retained.append(PartRef(id=comment_id, marker=marker))
         return tuple(retained)
@@ -753,6 +814,8 @@ def retain_v1_evidence(
         index_data = seal
     else:
         raise ValueError("evidence index nesting exceeds framing bound")
+    if remaining:
+        raise ValueError("unexpected additional disposition parts")
     _completed(comments, issue_number)
     return tuple(all_ids)
 

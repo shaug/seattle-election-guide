@@ -1,0 +1,22 @@
+{
+  "kind": "protected-skipped-sole-uploader-v1",
+  "original": {
+    "repository": "shaug/seattle-election-guide",
+    "source_sha": "6611026767adcad8e146c6d9e8596bc29cedb4f0",
+    "workflow_sha": "6611026767adcad8e146c6d9e8596bc29cedb4f0",
+    "run_id": 47675790447,
+    "run_attempt": 2
+  },
+  "github_deployment_id": 8329819908,
+  "witness_producer": {
+    "repository": "shaug/seattle-election-guide",
+    "source_sha": "f26d63783c869a53ad3ccf0faaff455f8e858ac5",
+    "workflow_sha": "f26d63783c869a53ad3ccf0faaff455f8e858ac5",
+    "run_id": 47780349446,
+    "run_attempt": 1
+  },
+  "witness_sha256": "3aacb890ced5d0036987ffcfae217250feee40d48173aca6987338ac94b49682",
+  "verified_receipt_sha256": "605e05240766529f705582c1e99d04f0d6f8d8427a409762901ca4d77d4f318d",
+  "verified_deployment_id": 8342930755,
+  "verified_status_pair_sha256": "0edfc6cb6d225d15ddc2c611d2a141c780af1fe9a2b05ebf8df380f9255866bd"
+}
