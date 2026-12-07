@@ -105,7 +105,7 @@ def require_original_attempt() -> None:
     require_fields(latest, id=ORIGINAL.run_id, run_attempt=ORIGINAL.run_attempt)
 
 
-def check_execution() -> None:
+def check_execution() -> dict[str, Any]:
     if (
         workflow.git(Path.cwd(), "rev-parse", f"{SOURCE}^{{tree}}") != SOURCE_TREE
         or workflow.git(Path.cwd(), "rev-parse", f"{SOURCE}:{WORKFLOW}") != WORKFLOW_BLOB
@@ -149,8 +149,10 @@ def check_execution() -> None:
     for step, (number, name, conclusion) in zip(cast(list[Any], steps), STEPS, strict=True):
         require_fields(step, number=number, name=name, status="completed", conclusion=conclusion)
 
+    return {"attempt": run, "job": job}
 
-def check_deployments(publication: PublicationResult) -> None:
+
+def check_deployments(publication: PublicationResult) -> dict[str, Any]:
     root = f"repos/{REPOSITORY}/deployments"
     rows = workflow.read_rows(f"{root}?sha={SOURCE}&environment=production&per_page=100")
     by_digest = {sha(canonical_json_bytes(row)): row for row in rows}
@@ -163,8 +165,10 @@ def check_deployments(publication: PublicationResult) -> None:
     if sha(canonical_json_bytes(statuses)) != ACTIONS_STATUSES_SHA256:
         raise ValueError("original Actions environment status history differs")
 
+    return {"rows": rows, "managed_statuses": [], "actions_statuses": statuses}
 
-def inspect_cancellation(wrapper: Path, promotion_wrapper: Path) -> None:
+
+def check_inspector_context() -> None:
     if (
         os.environ.get("GITHUB_ACTIONS") != "true"
         or os.environ.get("GITHUB_WORKFLOW_REF") != f"{REPOSITORY}/{WORKFLOW}@refs/heads/main"
@@ -173,8 +177,9 @@ def inspect_cancellation(wrapper: Path, promotion_wrapper: Path) -> None:
         or not os.environ.get("GH_TOKEN")
     ):
         raise ValueError("cancellation inspection requires authenticated main release automation")
-    check_execution()
-    root = f"repos/{REPOSITORY}"
+
+
+def original_publication() -> PublicationResult:
     receipts = load_verified_receipts(
         repository=REPOSITORY,
         issue_number=ISSUE_NUMBER,
@@ -196,6 +201,15 @@ def inspect_cancellation(wrapper: Path, promotion_wrapper: Path) -> None:
     ):
         raise ValueError("conflicting publication or later source evidence")
 
+    return publication
+
+
+def inspect_cancellation(wrapper: Path, promotion_wrapper: Path) -> dict[str, Any]:
+    check_inspector_context()
+    execution = check_execution()
+    publication = original_publication()
+    root = f"repos/{REPOSITORY}"
+    metadata: list[dict[str, Any]] = []
     artifacts = workflow.read_rows(
         f"{root}/actions/runs/{ORIGINAL.run_id}/artifacts?per_page=100", "artifacts"
     )
@@ -216,12 +230,13 @@ def inspect_cancellation(wrapper: Path, promotion_wrapper: Path) -> None:
             head_repository_id=REPOSITORY_ID,
         )
         verify_actions_artifact(ref, listed_metadata=matches[0])
+        metadata.append(matches[0])
     with wrapper.open("rb") as stream:
         content = stream.read(UPLOAD_ARTIFACT.digest.size + 1)
     member = wrapper_members(UPLOAD_ARTIFACT, content, expected=frozenset({"deployment.json"}))
     if json.loads(member["deployment.json"]) != {"id": DEPLOYMENT_ID}:
         raise ValueError("authenticated wrapper identifies a different intent")
-    check_deployments(publication)
+    deployments = check_deployments(publication)
     promotion = publication.promotion_artifact
     with promotion_wrapper.open("rb") as stream:
         content = stream.read(promotion.digest.size + 1)
@@ -230,3 +245,9 @@ def inspect_cancellation(wrapper: Path, promotion_wrapper: Path) -> None:
     require_original_attempt()
     if datetime.now(UTC) >= datetime.fromisoformat(PROMOTION_EXPIRY):
         raise ValueError("first source witness deadline has passed")
+    return {
+        **execution,
+        **deployments,
+        "artifacts": metadata,
+        "publication": publication.model_dump(mode="json"),
+    }

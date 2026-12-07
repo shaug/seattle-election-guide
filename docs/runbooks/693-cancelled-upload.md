@@ -7,21 +7,25 @@ General146 declaration in this draft proposes a successor. Merging that
 declaration requests normal publication and promotion. Keep the draft unmerged
 while any condition below is open. [Certified results PR](https://github.com/shaug/seattle-election-guide/pull/796) · [Source job](https://github.com/shaug/seattle-election-guide/actions/runs/47675790447/job/146174960550)
 
-## Decision before the first expiry
+## Approval available on this repository
 
-Scott must separately authorize a named independent reviewer and protected
-recorder to capture and seal the original evidence **before December 13, 2026
-at 17:23:04 UTC**. Limit this decision to evidence collection. Identify the
-reviewer's existing read authority, the recorder's independent identity,
-trusted clock, immutable storage/version, independent retrieval and retention
-through the hold. Demonstrate that a later protected verifier can authenticate
-the issuer, exact reviewed request and all sealed members using existing
-permissions. The collector and PR author cannot appoint themselves as the
-issuer. At preparation, protected main required the `check` status and zero
-approving reviews. The production environment exposed a branch policy and no
-required reviewers. Neither setting demonstrates an independent sign-off.
-These dependencies are open. If they cannot be established in time,
-preserve the historical observation and stop.
+The owner `shaug` (GitHub user 52272) authored #797 and is its sole repository
+collaborator. The main branch requires a strict `check` and zero approving
+reviews. Production permits only the main branch and has no required reviewer.
+The existing verify-release dispatch authenticates its caller, but has no
+cancellation mode. The typed decisions below travel through the public PR and
+are enforced by the required check and again by protected main CI. A draft,
+chat statement, agent login or otherwise green CI run supplies no decision.
+
+The owner has registered Ed25519 signing key 1241342, fingerprint
+`SHA256:aFGFLmmCanLJRaIOGCXJ7H4ace0PkMoTLX2LqrWfWEQ`. Registration establishes the
+public key. The owner must actually control the signing operation independently
+of the author and collector. Keep the hold if this custody cannot be established.
+One independent human with existing official audit reads can supply the factual
+review. Their GitHub user ID must differ from that of the PR author. They need
+no repository write role. The owner separately names that reviewer and signs
+the two exact mandates. Nobody acting on the shared author login can substitute
+their own observation. The protected read-only publication job is the recorder.
 
 ## Source witness
 
@@ -42,94 +46,132 @@ read-only `release automation inspect-preupload-cancellation` command takes
 `--wrapper` and `--promotion-wrapper` for the retained ZIPs. It checks the
 original GitHub observation, both complete wrappers and the earlier deadline.
 Its terminal text has no standing as an issuer. It has no caller in CI.
-Protected capture requires an independently authorized environment with the
-necessary reads. The current publication-evidence job lacks deployment reads.
+The protected publication build has the necessary deployment and artifact
+reads. The subsequent publication-evidence job only reads its authenticated
+checkpoint and attaches a compact copy to the successor's own publication.
 
-## Independent provider review and sealing
+## One reviewer and two owner decisions
 
-1. The reviewer independently reads the official Pages audit surface for the
-   intended account and exact `seattle-elections` project, the known General144
-   deployment and the served General144 manifest. Record account scope privately,
-   project, collection time, API and event classes, exact filters, endpoint and
-   interval semantics, order, pagination to exhaustion and access/coverage limits.
-2. Reproduce the December 6 control from 08:17:30 to 08:20:30 UTC. Identify the
-   successful deployment-collection POST at 08:18:37.050 UTC. Reproduce the
-   Pages incident query from 17:15 to 17:36 UTC, ascending, limit 50. The
-   retained observation found zero exact-project incident rows. The inventory
-   observation covered 20 of 344 deployments. A control for one event class,
-   a served manifest and a finite audit query cannot exclude a deleted deployment,
-   unlogged event or ingestion delay. Record those limits in the decision.
-3. The authorized reviewer records the narrow finding that the original job
-   skipped its only uploader. Bind reviewer identity, original job, audit scope,
-   control, incident interval, coverage limits and the exact proposed successor
-   request. If the reviewer cannot independently inspect and attest to these
-   observations, stop. Any automated provider-origin claim would require a
-   separately trusted, independently verifiable issuer. For the proposed
-   automated reader, demonstrate enforceable exact-project, read-only scope, a
-   single approved 15-minute window and independent collector/recorder custody.
-   A query filter cannot enforce that access boundary. An independently
-   authenticated provider export with equivalent coverage is an alternative.
-   Both routes still require the timely original GitHub checkpoint.
-4. The protected recorder authenticates the reviewed decision at its immutable
-   revision. Seal the original run/jobs, rows and histories, publication, both
-   artifact metadata responses and verified wrapper identities, scoped provider
-   review, recorder identity/workflow SHA/run-attempt, UTC seal time and immutable
-   object versions. Retain sensitive evidence privately with independent readback
-   of every member. Use a digest-bound compact manifest in the existing failed
-   evidence framing, with no upload URL, receipt, verification credit or status
-   write. Seal last over the actual member IDs. A local copy or checksum alone
-   establishes no authority. Missing parts, conflicting groups or a first seal
-   at or after the earlier expiry keep admission closed. After expiry only a
-   complete timely authenticated checkpoint qualifies for replay.
+1. Check out the exact #797 head against the original main above. Inspect its
+   candidate-review notes, validation and both screenshots. Compare all 52 race
+   records, all provenance and existing Updates with the original canonical
+   archive. Verify the reconciled Position 4 and both certification dates.
+2. Independently read the intended account's official Pages audit surface and
+   the served .144 manifest. For December 6 UTC query the Pages product, ascending
+   order, limit 50, from 08:17:30 to 08:20:30 and from 17:15 to 17:36. Exhaust
+   pagination in both windows. Verify the successful deployment collection POST
+   at 08:18:37.050 and the exact-project incident result. Retain the account,
+   read authority, timestamps, filters, page counts, endpoint semantics and
+   coverage limits privately. The retained inventory covered 20 of 344
+   deployments. The scoped audit can corroborate what the original job did.
+   It cannot rule out deletion, ingestion delay or unlogged actions.
+3. The independent reader generates the exact statement below. After personally
+   verifying every assertion, they can post its exact bytes as a comment on
+   #797 from their own account. A changed head requires another decision.
+   Keep private provider records off the PR.
 
-## Separate successor authorization and serialized admission
+```bash
+head_sha=$(git rev-parse HEAD)
+uv run election-guide release automation cancellation-review --head "$head_sha" > review.txt
+```
 
-The recorder and consumer for a cancellation disposition are **not implemented
-or authorized in this candidate**. The existing GET-503 recorder accepts only
-its original audited failure kind. Preserve it and the verification-only route.
-A correction cannot bootstrap the new issuer by merging this request to obtain
-production access. If the existing protected roles cannot complete the checkpoint
-separately, stop here. [Pre-upload precedent](https://github.com/shaug/seattle-election-guide/issues/757) · [Release controls](../RELEASE.md#proved-pre-upload-failure-disposition)
+4. The owner independently verifies the reader's identity, existing read
+   authority and privately retained evidence. Verify the public key pin with
+   the following read-only commands. Use a private temporary directory outside
+   the checkout for the review and signature files.
 
-Before any live action, require a separate reviewed #693 successor request.
-Bind issue, repository, published General145 predecessor SHA, exact approved PR
-head/tree, reviewed request bytes/digest, version and expected certified inputs.
-On integration authenticate the actual merged SHA, workflow SHA and tree against
-that approved PR through ordinary mainline lineage. Bind the sealed decision to
-that single successor and its own verified publication. General146 was available
-at preparation. A later reservation, changed main, edited request, different
-source or replay requires stopping for a new decision. Compare the entire results
-YAML, evidence manifests and original authority bytes, all 52 unique race records
-and published provenance with General145. Preserve both dates (39 County,
-November 24 and 13 State, December 3), the Position 4 reconciliation, every
-outcome, and the existing Updates entry.
+```bash
+gh api users/shaug/ssh_signing_keys --jq '.[] | select(.id == 1241342) | .key' > owner.pub
+ssh-keygen -lf owner.pub
+```
 
-A future reviewed consumer must accept the exact successor context as input.
-The current global guard accepts only a repository argument. Adding an
-unconditional exception for the old intent would also admit unrelated requests.
-Keep the normal same-source selection and intent-creation checks. Under
-`verified-release-mainline`, immediately before creating the successor's owned
-intent, re-read the latest attempt, both complete rows/status histories and all
-original complete **and partial** evidence. Revalidate the issuer and approved
-request. Enumerate every other unresolved production intent. Require the
-ordinary release switch, selection, published predecessor, candidate, Updates
-and promotion checks, exact-head green CI and independent candidate review.
-An extra row, changed status, later attempt, upload evidence, missing/withdrawn
-decision, concurrency change or another unresolved intent stops admission.
+   For an authorized decision, the owner uses the immutable review comment ID
+   and numeric reviewer ID from GitHub. The first purpose grants the protected
+   recorder evidence-only authority. The second independently authorizes the
+   exact successor only after the timely seal and the ordinary gates. Both
+   bind the PR head, tree, declaration digest, predecessor, original job,
+   audit scope, reviewer and comment. These are manual owner operations on the
+   owner's existing trusted signing device. A worker must never sign for them.
 
-Only explicit later authorization can request live integration and activation.
-Use the successor's own publication, intent, single uploader, durable receipt
-and both strict production probes. Independently reconcile the live manifest,
-archive and certified results before resolving #693. Preserve General145 as
-published and unshipped.
+```bash
+for purpose in seg-693-evidence-v1 seg-693-successor-v1; do
+  uv run election-guide release automation cancellation-review --head "$head_sha" \
+    --reviewer-id "$reviewer_id" --review-id "$review_id" --purpose "$purpose" > "$purpose.json"
+  ssh-keygen -Y sign -f "$owner_signing_key" -n "$purpose" "$purpose.json"
+done
+{
+  echo 'SEG-693 owner decision v1'
+  jq -n --argjson reviewer_id "$reviewer_id" --argjson review_id "$review_id" \
+    --rawfile capture_signature seg-693-evidence-v1.json.sig \
+    --rawfile successor_signature seg-693-successor-v1.json.sig \
+    '{reviewer_id:$reviewer_id,review_id:$review_id,capture_signature:$capture_signature,successor_signature:$successor_signature}'
+} > owner-decision.txt
+```
+
+   The owner can post that file as one unedited #797 comment. The normal
+   authenticated reader can reproduce both checks from the exact checkout
+   with the command below. Re-run the PR check on that same head through
+   normal review. A deleted decision, edit, conflicting matching comment or
+   removed public signing key stops the handoff. To withdraw while retaining
+   a history, the reader or owner can post another comment beginning with
+   their respective decision heading. No new key, secret or permission is needed.
+
+```bash
+uv run election-guide release automation cancellation-review --head "$head_sha" --purpose verify
+```
+
+## Protected execution and acceptance
+
+The required publication lane preserves the candidate-review artifact before
+checking the human decisions. Only the first main push of the ordinary #797
+squash, directly atop General145, can capture evidence. The reviewed head and
+merged source must have the same Git tree. Dispatch, rerun, fork, changed
+request, different source or changed main stops the handoff.
+
+Before publication, the credential-free recorder independently downloads both
+original wrappers and the canonical .145 asset. It checks the source, job,
+all 23 steps, both complete rows and histories, original publication, peeled tag,
+live metadata and exact bytes. Its immutable Actions artifact contains the three
+public archives, authenticated GitHub observation, scoped signed decision and a
+member digest manifest. Private account logs stay with the independent reader.
+Protected CI passes the artifact ID and wrapper digest through job outputs and
+reads back every member. GitHub's creation and update times must both precede
+**December 13, 2026 at 17:23:04 UTC**. A partial capture cannot start publication.
+
+The original deploy job ran from 17:23:54 to 17:33:57 UTC against a ten-minute
+limit. The checkpoint-bearing successor job gets twenty minutes for the ordinary
+checks, readback and upload under the same lock.
+
+The normal .146 publication retains the compact manifest, signed human decisions,
+source witness, original intent wrapper and checkpoint reference in its existing
+sealed evidence protocol. General145's publication and deployment rows remain
+intact. The complete checkpoint follows the repository's seven-day Actions
+retention. While held, retain the exact complete checkpoint privately and
+verify its SHA-256 against the durable reference. It only works for the same
+original successor push while that independently retrievable checkpoint exists.
+A local copy, expired checkpoint or later run cannot release the hold.
+
+Immediately before creating the .146 owned intent, the existing serialized
+deploy job revalidates both live human decisions and their signatures, the
+complete matching .146 publication report, original latest attempt and job,
+both original deployment rows and histories, all complete and partial source
+evidence and every unrelated intent. It still requires ordinary selection,
+switch, Updates, published releases, same-source exclusion and promotion.
+The exception applies only to the original .145 row for that .146 publication.
+Later releases get no standing exception from this request.
+
+Use only the successor's own normal uploader, durable receipt and both strict
+production probes. Independently reconcile the live manifest, canonical archive,
+all certified results and public presentation before resolving #693. General145
+remains published and unshipped. The original GET-503 procedure and
+verification-only recovery keep their separate prerequisites.
+[Precedent #757](https://github.com/shaug/seattle-election-guide/issues/757)
 
 ## Stop and rollback
 
-Before integration, withdraw the candidate or revise it and repeat review.
-After an interrupted capture, reread the entire group and resume only under the
-same issuer/request with identical authenticated members and a timely complete
-checkpoint. Treat a partial seal as unusable. If trustworthy upload evidence
-appears, freeze this proposal and evaluate the original producer's supported
-verification-only route. A failed or uncertain successor upload keeps its own
-hold. Preserve every record. A production rollback would itself need a
-separately reviewed release decision.
+Before integration, withdraw either decision to keep admission closed. An
+interruption before a complete timely checkpoint, a failed or uncertain new
+upload, or changed source or custody requires a fresh incident decision.
+Preserve all records. If actual upload evidence appears, evaluate the producing
+run's supported verification-only route. Rollback requires its own reviewed
+release decision.

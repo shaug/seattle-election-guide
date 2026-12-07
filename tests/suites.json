@@ -59,6 +59,12 @@
     "tests": {},
     "partition": "integration-artifacts"
   },
+  "tests/test_cancellation_handoff.py": {
+    "suite": "integration",
+    "tests": {},
+    "partition": "integration-artifacts"
+  },
+
   "tests/test_cancelled_upload.py": {
     "suite": "integration",
     "tests": {},

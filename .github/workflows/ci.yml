@@ -282,6 +282,28 @@ jobs:
         if-no-files-found: error
         retention-days: 7
       if: always()
+    - name: Verify scoped human decisions on the reviewed candidate
+      if: github.event_name == 'pull_request' && steps.request.outputs.requests_release == 'true'
+      run: uv run election-guide release automation cancellation-checkpoint --phase review --output-dir dist/cancellation
+    - name: Capture original cancellation witnesses before publication
+      id: cancellation
+      if: github.event_name != 'pull_request' && steps.request.outputs.requests_release == 'true'
+      run: uv run election-guide release automation cancellation-checkpoint --phase capture --output-dir dist/cancellation
+    - name: Seal cancellation witnesses
+      id: checkpoint
+      if: steps.cancellation.outputs.captured == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: cancellation-693-${{ github.run_id }}-${{ github.run_attempt }}
+        path: dist/cancellation
+        if-no-files-found: error
+        retention-days: 7
+    - name: Authenticate completed checkpoint before publication
+      if: github.event_name != 'pull_request' && steps.request.outputs.requests_release == 'true'
+      env:
+        SEG_693_CHECKPOINT_ID: ${{ steps.checkpoint.outputs.artifact-id }}
+        SEG_693_CHECKPOINT_DIGEST: ${{ steps.checkpoint.outputs.artifact-digest }}
+      run: uv run election-guide release automation cancellation-checkpoint --phase seal --output-dir dist/cancellation
     - name: Preserve release
       uses: actions/upload-artifact@v4
       with:
@@ -335,6 +357,8 @@ jobs:
       if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.request.outputs.requests_release
         == 'true'
     outputs:
+      checkpoint_id: ${{ steps.checkpoint.outputs.artifact-id }}
+      checkpoint_digest: ${{ steps.checkpoint.outputs.artifact-digest }}
       requests_release: ${{ steps.request.outputs.requests_release }}
       source_sha: ${{ steps.source.outputs.source_sha }}
       base_sha: ${{ steps.source.outputs.base_sha }}
@@ -375,7 +399,7 @@ jobs:
     - publication-evidence
     - publish
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ needs.publish.outputs.checkpoint_id != '' && 20 || 10 }}
     permissions:
       contents: read
       actions: read
@@ -458,6 +482,9 @@ jobs:
         if-no-files-found: ignore
         retention-days: 7
     - name: Create owned production deployment
+      env:
+        SEG_693_CHECKPOINT_ID: ${{ needs.publish.outputs.checkpoint_id }}
+        SEG_693_CHECKPOINT_DIGEST: ${{ needs.publish.outputs.checkpoint_digest }}
       run: uv run election-guide release automation create-deployment --publication dist/publication.json --output
         dist/upload/deployment.json
       if: steps.admission.outputs.state == 'eligible'
@@ -493,6 +520,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     outputs:
+      checkpoint_id: ${{ needs.publication.outputs.checkpoint_id }}
+      checkpoint_digest: ${{ needs.publication.outputs.checkpoint_digest }}
       publication_id: ${{ steps.publication.outputs.artifact-id }}
       publication_digest: ${{ steps.publication.outputs.artifact-digest }}
       promotion_id: ${{ steps.promotion.outputs.artifact-id }}
@@ -638,6 +667,9 @@ jobs:
         ARTIFACT_ID: ${{ needs.publish.outputs.publication_id }}
         ARTIFACT_DIGEST: ${{ needs.publish.outputs.publication_digest }}
     - name: Retain publication before deployment
+      env:
+        SEG_693_CHECKPOINT_ID: ${{ needs.publish.outputs.checkpoint_id }}
+        SEG_693_CHECKPOINT_DIGEST: ${{ needs.publish.outputs.checkpoint_digest }}
       run: uv run election-guide release automation retain-publication --publication dist/publication.json
     - name: Record proved pre-upload failure disposition
       run: |-
