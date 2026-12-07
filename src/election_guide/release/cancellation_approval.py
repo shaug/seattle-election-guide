@@ -11,7 +11,7 @@ from typing import Any
 
 from election_guide.release import cancelled_upload as incident
 from election_guide.release import workflow
-from election_guide.release.automation_models import OperationalRecord, PositiveId
+from election_guide.release.automation_models import OperationalRecord, Sha256
 from election_guide.release.preupload import sha
 from election_guide.serialization import canonical_json_bytes
 
@@ -29,8 +29,8 @@ ACTIVATE = "seg-693-successor-v1"
 
 
 class OwnerDecision(OperationalRecord):
-    review_id: PositiveId
-    reviewer_id: PositiveId
+    reviewed_at: str
+    review_sha256: Sha256
     capture_signature: str
     successor_signature: str
 
@@ -57,23 +57,32 @@ def review_text(head: str, tree: str) -> str:
     )
 
 
-def signing_bytes(head: str, tree: str, reviewer_id: int, review_id: int, purpose: str) -> bytes:
+def signing_bytes(
+    head: str, tree: str, reviewed_at: str, review_sha256: str, purpose: str
+) -> bytes:
     if (
         purpose not in (CAPTURE, ACTIVATE)
-        or reviewer_id <= 0
-        or review_id <= 0
-        or reviewer_id == OWNER
+        or not re.fullmatch(r"[0-9a-f]{64}", review_sha256)
+        or not reviewed_at.endswith("Z")
+        or not (
+            datetime.fromisoformat("2026-12-06T17:36:00Z")
+            <= datetime.fromisoformat(reviewed_at)
+            < datetime.fromisoformat(incident.PROMOTION_EXPIRY)
+        )
     ):
-        raise ValueError("expected a distinct authorized reviewer and exact review")
+        raise ValueError("invalid scoped review time, record digest or decision purpose")
     return canonical_json_bytes(
         {
             "purpose": purpose,
             "review": review_text(head, tree),
-            "review_comment_id": review_id,
-            "authorized_reviewer_id": reviewer_id,
+            "reviewer": {"login": "shaug", "id": OWNER, "signing_key_id": KEY_ID},
+            "reviewed_at": reviewed_at,
+            "private_scoped_observation_sha256": review_sha256,
+            "custody": "I made this independent review and control this signing operation "
+            "separately from the author worker and protected recorder.",
             "recorder": f"{incident.REPOSITORY}/{incident.WORKFLOW}@refs/heads/main:publication",
             "authorization": (
-                "I authorize this reader and protected recorder to seal the original evidence only."
+                "I authorize the protected recorder to seal the named original evidence only."
                 if purpose == CAPTURE
                 else "I authorize only this reviewed successor on its first merged main push, "
                 "after the timely protected checkpoint and every ordinary release gate."
@@ -138,17 +147,8 @@ def authenticate(head: str, tree: str, cutoff: datetime) -> dict[str, Any]:
         raise ValueError("invalid #693 owner decision heading")
     decision = OwnerDecision.model_validate_json(body)
     checked_time(owner, cutoff)
-    reviews = [
-        row
-        for row in comments
-        if row["user"]["id"] == decision.reviewer_id and row["body"].startswith(REVIEW)
-    ]
-    if len(reviews) != 1:
-        raise ValueError("missing, withdrawn or ambiguous #693 reviewer observation")
-    review = reviews[0]
-    incident.require_fields(review["user"], id=decision.reviewer_id, type="User")
-    incident.require_fields(review, id=decision.review_id, body=review_text(head, tree))
-    checked_time(review, datetime.fromisoformat(owner["created_at"]))
+    if datetime.fromisoformat(decision.reviewed_at) > datetime.fromisoformat(owner["created_at"]):
+        raise ValueError("review time follows the authenticated decision")
     keys = workflow.read_rows("users/shaug/ssh_signing_keys?per_page=100")
     if sum(key.get("id") == KEY_ID and key.get("key") == PUBLIC_KEY for key in keys) != 1:
         raise ValueError("the pinned owner signing key is no longer registered")
@@ -157,17 +157,15 @@ def authenticate(head: str, tree: str, cutoff: datetime) -> dict[str, Any]:
         (ACTIVATE, decision.successor_signature),
     ):
         verify_signature(
-            signing_bytes(head, tree, decision.reviewer_id, decision.review_id, purpose),
+            signing_bytes(head, tree, decision.reviewed_at, decision.review_sha256, purpose),
             signature,
             purpose,
         )
-    # Exclude mutable display metadata such as avatar URLs and reaction counts.
     return {
-        kind: {
-            **{key: row[key] for key in ("id", "body", "created_at", "updated_at")},
-            "user_id": row["user"]["id"],
-        }
-        for kind, row in (("owner", owner), ("review", review))
+        "comment_id": owner["id"],
+        "created_at": owner["created_at"],
+        "user_id": OWNER,
+        "decision": decision.model_dump(mode="json"),
     }
 
 

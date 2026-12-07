@@ -917,8 +917,8 @@ def inspect_preupload_cancellation_command(
 def cancellation_review_command(
     head: Annotated[str, typer.Option()],
     purpose: Annotated[str, typer.Option()] = "review",
-    reviewer_id: Annotated[int, typer.Option()] = 0,
-    review_id: Annotated[int, typer.Option()] = 0,
+    reviewed_at: Annotated[str, typer.Option()] = "",
+    review_sha256: Annotated[str, typer.Option()] = "",
 ) -> None:
     """Render the exact reviewer statement or owner signing input. Never signs or posts."""
     from election_guide.release import cancellation_approval as approval
@@ -934,7 +934,7 @@ def cancellation_review_command(
             typer.echo("Both decisions verified for the reviewed head.")
         else:
             typer.echo(
-                approval.signing_bytes(head, tree, reviewer_id, review_id, purpose).decode(),
+                approval.signing_bytes(head, tree, reviewed_at, review_sha256, purpose).decode(),
                 nl=False,
             )
     except (OSError, ValueError) as error:
@@ -970,7 +970,7 @@ def cancellation_checkpoint_command(
             with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
                 stream.write("captured=true\n")
         elif phase == "seal":
-            handoff.checkpoint_reports(handoff.protected_push())
+            handoff.seal()
         else:
             raise ValueError("invalid cancellation checkpoint phase or event")
     except (KeyError, OSError, ValueError) as error:

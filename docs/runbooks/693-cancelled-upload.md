@@ -21,11 +21,12 @@ The owner has registered Ed25519 signing key 1241342, fingerprint
 `SHA256:aFGFLmmCanLJRaIOGCXJ7H4ace0PkMoTLX2LqrWfWEQ`. Registration establishes the
 public key. The owner must actually control the signing operation independently
 of the author and collector. Keep the hold if this custody cannot be established.
-One independent human with existing official audit reads can supply the factual
-review. Their GitHub user ID must differ from that of the PR author. They need
-no repository write role. The owner separately names that reviewer and signs
-the two exact mandates. Nobody acting on the shared author login can substitute
-their own observation. The protected read-only publication job is the recorder.
+Scott can be the single human reviewer using that independently controlled
+key and his existing audit reads. He signs the scoped first-hand finding and
+evidence-only mandate, then a separate exact-successor decision. Root must
+independently verify actual signing custody and access to the scoped private
+record before delivery. The protected read-only publication job captures its
+own GitHub evidence. A shared author login alone cannot produce this receipt.
 
 ## Source witness
 
@@ -65,56 +66,54 @@ checkpoint and attaches a compact copy to the successor's own publication.
    coverage limits privately. The retained inventory covered 20 of 344
    deployments. The scoped audit can corroborate what the original job did.
    It cannot rule out deletion, ingestion delay or unlogged actions.
-3. The independent reader generates the exact statement below. After personally
-   verifying every assertion, they can post its exact bytes as a comment on
-   #797 from their own account. A changed head requires another decision.
-   Keep private provider records off the PR.
+3. The human reviewer retains the exact scoped observation in independently
+   retrievable, access-controlled storage. Record its immutable version, actual
+   collection time, query coverage and limitations. Compute its SHA-256. Permit
+   the integrator to reproduce the hash privately. The public decision binds
+   these bytes by digest and carries the actual review time. It does not make
+   the private observation a provider-signed export. Generate the expected
+   factual statement on the exact reviewed checkout.
 
 ```bash
 head_sha=$(git rev-parse HEAD)
-uv run election-guide release automation cancellation-review --head "$head_sha" > review.txt
+uv run election-guide release automation cancellation-review --head "$head_sha"
+gh api users/shaug/ssh_signing_keys --jq '.[] | select(.id == 1241342) | .key' > "$private_dir/owner.pub"
+ssh-keygen -lf "$private_dir/owner.pub"
 ```
 
-4. The owner independently verifies the reader's identity, existing read
-   authority and privately retained evidence. Verify the public key pin with
-   the following read-only commands. Use a private temporary directory outside
-   the checkout for the review and signature files.
-
-```bash
-gh api users/shaug/ssh_signing_keys --jq '.[] | select(.id == 1241342) | .key' > owner.pub
-ssh-keygen -lf owner.pub
-```
-
-   For an authorized decision, the owner uses the immutable review comment ID
-   and numeric reviewer ID from GitHub. The first purpose grants the protected
-   recorder evidence-only authority. The second independently authorizes the
-   exact successor only after the timely seal and the ordinary gates. Both
-   bind the PR head, tree, declaration digest, predecessor, original job,
-   audit scope, reviewer and comment. These are manual owner operations on the
-   owner's existing trusted signing device. A worker must never sign for them.
+4. Only after verifying every assertion, the owner can use the existing
+   independently controlled signing device for the two decisions. The first
+   grants evidence-only authority and explicitly attests to the review and
+   signing custody. The second authorizes the exact successor after a timely
+   seal and all ordinary gates. Each signature binds the same observation
+   digest, actual review time, PR head, tree, declaration, predecessor, original
+   job and audit scope. Set `reviewed_at` to the actual UTC time ending in
+   `Z`; set `review_sha256` to the lowercase digest of the retained record.
+   Keep all generated files outside the checkout. These commands require the
+   authorized human's signing device. An author worker must never run them.
 
 ```bash
 for purpose in seg-693-evidence-v1 seg-693-successor-v1; do
   uv run election-guide release automation cancellation-review --head "$head_sha" \
-    --reviewer-id "$reviewer_id" --review-id "$review_id" --purpose "$purpose" > "$purpose.json"
-  ssh-keygen -Y sign -f "$owner_signing_key" -n "$purpose" "$purpose.json"
+    --reviewed-at "$reviewed_at" --review-sha256 "$review_sha256" --purpose "$purpose" \
+    > "$private_dir/$purpose.json"
+  ssh-keygen -Y sign -f "$owner_signing_key" -n "$purpose" "$private_dir/$purpose.json"
 done
 {
   echo 'SEG-693 owner decision v1'
-  jq -n --argjson reviewer_id "$reviewer_id" --argjson review_id "$review_id" \
-    --rawfile capture_signature seg-693-evidence-v1.json.sig \
-    --rawfile successor_signature seg-693-successor-v1.json.sig \
-    '{reviewer_id:$reviewer_id,review_id:$review_id,capture_signature:$capture_signature,successor_signature:$successor_signature}'
-} > owner-decision.txt
+  jq -n --arg reviewed_at "$reviewed_at" --arg review_sha256 "$review_sha256" \
+    --rawfile capture_signature "$private_dir/seg-693-evidence-v1.json.sig" \
+    --rawfile successor_signature "$private_dir/seg-693-successor-v1.json.sig" \
+    '{reviewed_at:$reviewed_at,review_sha256:$review_sha256,capture_signature:$capture_signature,successor_signature:$successor_signature}'
+} > "$private_dir/owner-decision.txt"
 ```
 
-   The owner can post that file as one unedited #797 comment. The normal
-   authenticated reader can reproduce both checks from the exact checkout
-   with the command below. Re-run the PR check on that same head through
-   normal review. A deleted decision, edit, conflicting matching comment or
-   removed public signing key stops the handoff. To withdraw while retaining
-   a history, the reader or owner can post another comment beginning with
-   their respective decision heading. No new key, secret or permission is needed.
+   The owner can post the exact file as one unedited #797 comment. One reviewer
+   can reproduce verification of both signatures, current key registration and
+   the exact checkout using the command below. Re-run the required PR check
+   on that same head. Deletion, edit, a conflicting owner decision, or key
+   removal stops admission. The owner can withdraw while preserving history
+   by posting another comment beginning with the same decision heading.
 
 ```bash
 uv run election-guide release automation cancellation-review --head "$head_sha" --purpose verify
@@ -135,7 +134,8 @@ live metadata and exact bytes. Its immutable Actions artifact contains the three
 public archives, authenticated GitHub observation, scoped signed decision and a
 member digest manifest. Private account logs stay with the independent reader.
 Protected CI passes the artifact ID and wrapper digest through job outputs and
-reads back every member. GitHub's creation and update times must both precede
+reads back every member. The trusted runner must finish readback before expiry. Its successful step's
+GitHub completion time and the artifact's creation and update times must precede
 **December 13, 2026 at 17:23:04 UTC**. A partial capture cannot start publication.
 
 The original deploy job ran from 17:23:54 to 17:33:57 UTC against a ten-minute

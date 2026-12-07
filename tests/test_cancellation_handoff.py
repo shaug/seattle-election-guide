@@ -44,7 +44,7 @@ def signatures(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, dict[str,
     signed: dict[str, str] = {}
     for purpose in (approval.CAPTURE, approval.ACTIVATE):
         data = directory / purpose
-        data.write_bytes(approval.signing_bytes(HEAD, TREE, 42, 71, purpose))
+        data.write_bytes(approval.signing_bytes(HEAD, TREE, DATE, "c" * 64, purpose))
         subprocess.run(
             ["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", purpose, str(data)],
             capture_output=True,
@@ -62,12 +62,12 @@ def signatures(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, dict[str,
         "other-tree",
         "unsigned",
         "swap",
-        "missing-review",
-        "self-review",
+        "missing-scope",
+        "future-review",
         "other-owner",
         "withdrawn",
         "edited",
-        "new-review",
+        "changed-record",
         "late",
         "revoked-key",
         "other-key",
@@ -80,17 +80,10 @@ def test_human_decisions(
     key, sig = signatures
     monkeypatch.setattr(approval, "PUBLIC_KEY", key)
     decision: dict[str, Any] = dict(
-        review_id=71,
-        reviewer_id=42,
+        reviewed_at=DATE,
+        review_sha256="c" * 64,
         capture_signature=sig[approval.CAPTURE],
         successor_signature=sig[approval.ACTIVATE],
-    )
-    review: dict[str, Any] = dict(
-        id=71,
-        user={"id": 42, "type": "User"},
-        body=approval.review_text(HEAD, TREE),
-        created_at=DATE,
-        updated_at=DATE,
     )
     owner: dict[str, Any] = dict(
         id=72,
@@ -98,24 +91,24 @@ def test_human_decisions(
         created_at=DATE,
         updated_at=DATE,
     )
-    comments = [review, owner]
+    comments = [owner]
     keys: list[dict[str, Any]] = [{"id": approval.KEY_ID, "key": key}]
     if damage == "unsigned":
         decision["capture_signature"] = "chat observation"
     elif damage == "swap":
         decision["successor_signature"] = sig[approval.CAPTURE]
-    elif damage == "missing-review":
-        comments.remove(review)
-    elif damage == "self-review":
-        decision["reviewer_id"] = review["user"]["id"] = approval.OWNER
+    elif damage == "missing-scope":
+        del decision["review_sha256"]
+    elif damage == "future-review":
+        decision["reviewed_at"] = "2026-12-08T00:00:00Z"
     elif damage == "other-owner":
         owner["user"]["id"] += 1
     elif damage == "withdrawn":
         comments.remove(owner)
     elif damage == "edited":
-        review["updated_at"] = "2026-12-08T00:00:00Z"
-    elif damage == "new-review":
-        review["id"] += 1
+        owner["updated_at"] = "2026-12-08T00:00:00Z"
+    elif damage == "changed-record":
+        decision["review_sha256"] = "d" * 64
     elif damage == "late":
         owner["created_at"] = owner["updated_at"] = incident.PROMOTION_EXPIRY
     elif damage == "revoked-key":
@@ -134,7 +127,7 @@ def test_human_decisions(
     tree = HEAD if damage == "other-tree" else TREE
     cutoff = datetime(2026, 12, 10, tzinfo=UTC)
     if damage == "valid":
-        assert approval.authenticate(head, tree, cutoff)["review"]["id"] == 71
+        assert approval.authenticate(head, tree, cutoff)["comment_id"] == 72
     else:
         with pytest.raises(ValueError):
             approval.authenticate(head, tree, cutoff)
@@ -230,6 +223,7 @@ def test_protected_handoff(
     monkeypatch.setattr(incident, "check_deployments", Mock(return_value=deployments))
     monkeypatch.setattr(incident, "require_original_attempt", lambda: None)
     monkeypatch.setattr(handoff, "protected_push", lambda: producer)
+    monkeypatch.setattr(handoff, "verify_recorder", Mock())
     monkeypatch.setattr(handoff, "reviewed_subject", Mock(return_value=(HEAD, TREE, DATE)))
     monkeypatch.setattr(approval, "local_subject", Mock(return_value=TREE))
     monkeypatch.setattr(approval, "authenticate", Mock(return_value={"review": 71}))
@@ -396,10 +390,12 @@ def test_immutable_seal_deadline(damage: str, monkeypatch: pytest.MonkeyPatch) -
         meta["digest"] = "sha256:" + "b" * 64
     elif damage == "expired":
         meta["expired"] = True
-    monkeypatch.setattr(workflow, "capture_artifact", Mock(return_value=ref))
+    capture = Mock(return_value=ref)
+    monkeypatch.setattr(workflow, "capture_artifact", capture)
     monkeypatch.setattr(workflow, "read_object", Mock(return_value=meta))
     if damage == "valid":
         assert handoff.checkpoint(producer) == ref
+        assert capture.call_args.kwargs["retry_visibility"] is True
     else:
         with pytest.raises(ValueError):
             handoff.checkpoint(producer)
@@ -482,3 +478,53 @@ def test_native_recorder_and_squash_identity(damage: str, monkeypatch: pytest.Mo
     else:
         with pytest.raises(ValueError):
             handoff.reviewed_subject(handoff.protected_push())
+
+
+@pytest.mark.parametrize(
+    "completed,conclusion,ok",
+    [
+        ("2026-12-13T17:23:03Z", "success", True),
+        ("2026-12-13T17:23:04Z", "success", False),
+        ("2026-12-13T17:23:05Z", "success", False),
+        ("2026-12-13T17:23:00Z", "skipped", False),
+    ],
+)
+def test_server_completion_of_protected_readback(
+    completed: str, conclusion: str, ok: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    producer = incident.ORIGINAL.model_copy(update={"run_attempt": 1})
+    job = dict(
+        name="Publication build",
+        run_attempt=1,
+        run_id=producer.run_id,
+        head_sha=producer.source_sha,
+        status="completed",
+        conclusion="success",
+        steps=[
+            dict(
+                name=handoff.SEAL_STEP,
+                status="completed",
+                conclusion=conclusion,
+                completed_at=completed,
+            )
+        ],
+    )
+    monkeypatch.setattr(workflow, "read_rows", Mock(return_value=[job]))
+    if ok:
+        handoff.verify_recorder(producer)
+    else:
+        with pytest.raises(ValueError):
+            handoff.verify_recorder(producer)
+
+
+def test_seal_finishing_after_deadline_blocks_publication(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_JOB", "publication")
+    monkeypatch.setattr(handoff, "protected_push", Mock(return_value=incident.ORIGINAL))
+
+    def complete_readback(_: Any) -> dict[str, bytes]:
+        monkeypatch.setattr(incident, "PROMOTION_EXPIRY", "2000-01-01T00:00:00Z")
+        return {}
+
+    monkeypatch.setattr(handoff, "checkpoint_reports", complete_readback)
+    with pytest.raises(ValueError, match="readback missed"):
+        handoff.seal()

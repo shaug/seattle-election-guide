@@ -6,7 +6,7 @@ import base64
 import json
 import os
 import tempfile
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from election_guide.github_cli import download_gh
@@ -147,6 +147,7 @@ def checkpoint(producer: Producer) -> ArtifactRef:
         artifact_id=int(os.environ.get("SEG_693_CHECKPOINT_ID") or 0),
         digest=os.environ.get("SEG_693_CHECKPOINT_DIGEST", ""),
         name=name,
+        retry_visibility=True,
     )
     meta = workflow.read_object(f"{approval.ROOT}/actions/artifacts/{ref.id}")
     incident.require_fields(
@@ -166,6 +167,44 @@ def checkpoint(producer: Producer) -> ArtifactRef:
     return ref
 
 
+SEAL_STEP = "Authenticate completed checkpoint before publication"
+
+
+def seal() -> None:
+    if os.environ.get("GITHUB_JOB") != "publication":
+        raise ValueError("the protected publication job must seal the checkpoint")
+    checkpoint_reports(protected_push())
+    if datetime.now(UTC) >= datetime.fromisoformat(incident.PROMOTION_EXPIRY):
+        raise ValueError("protected checkpoint readback missed the first source witness deadline")
+
+
+def verify_recorder(producer: Producer) -> None:
+    jobs = workflow.read_rows(
+        f"{approval.ROOT}/actions/runs/{producer.run_id}/attempts/1/jobs?per_page=100", "jobs"
+    )
+    records = [job for job in jobs if job.get("name") == "Publication build"]
+    if len(records) != 1:
+        raise ValueError("missing or ambiguous protected publication recorder")
+    job = records[0]
+    incident.require_fields(
+        job,
+        run_id=producer.run_id,
+        run_attempt=1,
+        head_sha=producer.source_sha,
+        status="completed",
+        conclusion="success",
+    )
+    steps = [step for step in job["steps"] if step.get("name") == SEAL_STEP]
+    if len(steps) != 1:
+        raise ValueError("missing or ambiguous protected checkpoint readback")
+    step = steps[0]
+    incident.require_fields(step, status="completed", conclusion="success")
+    if datetime.fromisoformat(step["completed_at"]) >= datetime.fromisoformat(
+        incident.PROMOTION_EXPIRY
+    ):
+        raise ValueError("protected readback completed after the first source witness deadline")
+
+
 def admit_successor(publication: PublicationResult) -> None:
     producer = protected_push()
     candidate = publication.published.candidate
@@ -183,6 +222,7 @@ def admit_successor(publication: PublicationResult) -> None:
         or request.previous_release_sha != incident.SOURCE
     ):
         raise ValueError("different #693 publication request")
+    verify_recorder(producer)
     reports = checkpoint_reports(producer)
     records = read_preupload_evidence(publication)
     if len(records) != 1:
